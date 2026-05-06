@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>こころのノート — 睡眠日誌</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #5584a0; --accent-light: #d8eaf3; --accent-dark: #3a6880;
+  --cream: #f5f0e8; --parchment: #ede6d6; --ink: #2c3a2e; --ink-soft: #4a5e4d;
+  --sage: #7a9e7e; --white: #fdfaf5; --shadow: rgba(44,58,46,0.12);
+  --night: #1e2d40;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans JP', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh;
+  background-image: radial-gradient(ellipse at 10% 10%, rgba(85,132,160,0.12) 0%, transparent 50%), radial-gradient(ellipse at 90% 90%, rgba(30,45,64,0.08) 0%, transparent 50%); }
+header { background: var(--white); border-bottom: 1px solid rgba(85,132,160,0.25); padding: 1.2rem 2rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 2px 12px var(--shadow); position: sticky; top: 0; z-index: 100; }
+.logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent), var(--night)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+header h1 { font-family: 'Noto Serif JP', serif; font-size: 1.3rem; font-weight: 600; color: var(--ink); }
+header p { font-size: 0.75rem; color: var(--ink-soft); margin-top: 0.1rem; }
+.back-link { margin-left: auto; font-size: 0.8rem; color: var(--accent-dark); text-decoration: none; display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border: 1px solid rgba(85,132,160,0.3); border-radius: 20px; transition: all 0.2s; }
+.back-link:hover { background: var(--accent-light); }
+.container { max-width: 800px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+.section-header h2 { font-family: 'Noto Serif JP', serif; font-size: 1.6rem; font-weight: 600; color: var(--ink); margin-bottom: 0.4rem; }
+.section-header p { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.7; margin-bottom: 2rem; }
+.card { background: var(--white); border-radius: 16px; padding: 1.8rem; margin-bottom: 1.5rem; box-shadow: 0 2px 16px var(--shadow); border: 1px solid rgba(85,132,160,0.12); }
+.card-title { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.step-badge { background: var(--accent); color: white; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; }
+.tip-box { background: linear-gradient(135deg, rgba(85,132,160,0.08), rgba(30,45,64,0.05)); border: 1px solid rgba(85,132,160,0.25); border-radius: 12px; padding: 1.1rem 1.3rem; margin-bottom: 1.5rem; display: flex; gap: 0.8rem; }
+.tip-box p { font-size: 0.83rem; color: var(--ink-soft); line-height: 1.7; }
+label { display: block; font-size: 0.88rem; font-weight: 500; color: var(--ink); margin-bottom: 0.5rem; }
+textarea { width: 100%; padding: 0.85rem 1rem; border: 1.5px solid rgba(85,132,160,0.3); border-radius: 10px; font-family: 'Noto Sans JP', sans-serif; font-size: 0.9rem; color: var(--ink); background: var(--cream); resize: vertical; outline: none; transition: all 0.2s; min-height: 80px; }
+textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(85,132,160,0.15); background: var(--white); }
+input[type="time"], input[type="number"] { padding: 0.7rem 0.9rem; border: 1.5px solid rgba(85,132,160,0.3); border-radius: 10px; font-family: 'Noto Sans JP', sans-serif; font-size: 0.9rem; color: var(--ink); background: var(--cream); outline: none; transition: all 0.2s; }
+input[type="time"]:focus, input[type="number"]:focus { border-color: var(--accent); background: var(--white); }
+.field-group { margin-bottom: 1.2rem; }
+
+/* Time row - 4 columns */
+.time-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; }
+@media (max-width: 600px) { .time-row { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 400px) { .time-row { grid-template-columns: 1fr; } }
+.time-field { display: flex; flex-direction: column; gap: 0.4rem; }
+.time-label { font-size: 0.82rem; color: var(--ink-soft); display: flex; align-items: center; gap: 0.4rem; }
+.time-icon { font-size: 1rem; }
+
+/* Quality scale */
+.quality-row { display: flex; justify-content: space-between; gap: 0.4rem; margin-top: 0.5rem; }
+.q-btn { flex: 1; padding: 0.6rem 0.3rem; border: 1.5px solid var(--parchment); border-radius: 10px; background: var(--parchment); cursor: pointer; text-align: center; font-family: 'Noto Sans JP', sans-serif; transition: all 0.2s; }
+.q-btn:hover, .q-btn.selected { border-color: var(--accent); background: var(--accent-light); }
+.q-btn .q-emoji { font-size: 1.2rem; display: block; }
+.q-btn .q-label { font-size: 0.68rem; color: var(--ink-soft); display: block; margin-top: 0.2rem; }
+
+/* Habits checklist */
+.habits-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
+.habit-chip { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.8rem; border: 1.5px solid var(--parchment); border-radius: 10px; background: var(--parchment); cursor: pointer; font-size: 0.8rem; color: var(--ink-soft); transition: all 0.2s; font-family: 'Noto Sans JP', sans-serif; }
+.habit-chip:hover, .habit-chip.selected { border-color: var(--accent); background: var(--accent-light); color: var(--accent-dark); }
+.habit-chip.bad { }
+.habit-chip.bad:hover, .habit-chip.bad.selected { border-color: #c4963a; background: #f0dea8; color: #8a6520; }
+
+/* Efficiency display */
+.efficiency-box { background: linear-gradient(135deg, var(--night), #2a3d55); color: white; border-radius: 14px; padding: 1.5rem; text-align: center; margin-top: 1rem; }
+.eff-number { font-family: 'Noto Serif JP', serif; font-size: 3rem; font-weight: 300; line-height: 1; }
+.eff-label { font-size: 0.78rem; color: var(--accent-light); margin-top: 0.3rem; }
+.eff-status { font-size: 0.88rem; margin-top: 0.6rem; font-weight: 500; }
+.eff-tip { font-size: 0.8rem; color: rgba(255,255,255,0.7); margin-top: 0.5rem; line-height: 1.6; }
+
+/* Chart */
+.sleep-chart { margin-top: 1rem; }
+.chart-bars { display: flex; align-items: flex-end; gap: 0.5rem; height: 120px; margin-bottom: 0.4rem; }
+.chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; height: 100%; justify-content: flex-end; }
+.chart-bar { width: 100%; background: linear-gradient(to top, var(--accent-dark), var(--accent)); border-radius: 4px 4px 0 0; transition: height 0.5s ease; min-height: 2px; }
+.chart-label { font-size: 0.68rem; color: var(--ink-soft); text-align: center; }
+.chart-val { font-size: 0.7rem; color: var(--accent-dark); font-weight: 600; }
+
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--night)); color: white; border: none; border-radius: 10px; padding: 0.9rem 2rem; font-family: 'Noto Sans JP', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(85,132,160,0.35); transition: all 0.2s; }
+.btn-primary:hover { transform: translateY(-1px); }
+.btn-secondary { background: var(--parchment); color: var(--ink-soft); border: 1.5px solid rgba(85,132,160,0.3); border-radius: 10px; padding: 0.8rem 1.5rem; font-family: 'Noto Sans JP', sans-serif; font-size: 0.88rem; cursor: pointer; }
+.btn-row { display: flex; gap: 0.8rem; margin-top: 1rem; flex-wrap: wrap; }
+.result-box { display: none; background: linear-gradient(135deg, rgba(85,132,160,0.08), rgba(30,45,64,0.05)); border: 1px solid rgba(85,132,160,0.25); border-radius: 12px; padding: 1.4rem; margin-top: 1.2rem; }
+.result-box.visible { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.result-box h4 { font-family: 'Noto Serif JP', serif; font-size: 0.95rem; color: var(--accent-dark); margin-bottom: 0.5rem; }
+.result-box p { font-size: 0.88rem; color: var(--ink); line-height: 1.8; }
+
+/* History table */
+.log-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.5rem; padding: 0.7rem 0.5rem; border-bottom: 1px solid rgba(85,132,160,0.1); font-size: 0.82rem; }
+.log-header { font-weight: 600; color: var(--accent-dark); font-size: 0.75rem; }
+.empty-state { text-align: center; padding: 2rem; color: var(--ink-soft); font-size: 0.88rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-icon">🌙</div>
+  <div><h1>睡眠日誌</h1><p>こころのノート — CBT-I</p></div>
+  <a href="index.html" class="back-link">← ホームへ</a>
+</header>
+<div class="container">
+  <div class="section-header">
+    <h2>睡眠日誌 ＋ 改善プラン</h2>
+    <p>睡眠の質・就寝前の習慣・睡眠効率を記録・可視化。不眠の認知行動療法（CBT-I）に基づいた改善のヒントを提案します。</p>
+  </div>
+  <div class="tip-box"><span>🌙</span><p>睡眠効率（床にいる時間のうち実際に眠れた割合）が85%以上を目標にします。数値が低い場合は、床にいる時間を少し短くするだけで改善することがあります。</p></div>
+
+  <!-- Log entry -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">1</span> 昨夜の睡眠を記録する</div>
+    <div class="time-row" style="margin-bottom:1rem">
+      <div class="time-field">
+        <div class="time-label"><span class="time-icon">🌛</span> 床に入った時刻</div>
+        <input type="time" id="bed-time" value="23:00">
+      </div>
+      <div class="time-field">
+        <div class="time-label"><span class="time-icon">😴</span> 眠り始めた時刻（推定）</div>
+        <input type="time" id="sleep-time" value="23:30">
+      </div>
+      <div class="time-field">
+        <div class="time-label"><span class="time-icon">😶</span> 目が覚めた回数</div>
+        <input type="number" id="wake-count" value="0" min="0" max="10" style="width:100%">
+      </div>
+      <div class="time-field">
+        <div class="time-label"><span class="time-icon">☀️</span> 起床した時刻</div>
+        <input type="time" id="wake-time" value="07:00">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>睡眠の質（主観）</label>
+      <div class="quality-row">
+        <button class="q-btn" onclick="selectQ(this,1)"><span class="q-emoji">😫</span><span class="q-label">最悪</span></button>
+        <button class="q-btn" onclick="selectQ(this,2)"><span class="q-emoji">😕</span><span class="q-label">悪い</span></button>
+        <button class="q-btn" onclick="selectQ(this,3)"><span class="q-emoji">😐</span><span class="q-label">普通</span></button>
+        <button class="q-btn" onclick="selectQ(this,4)"><span class="q-emoji">🙂</span><span class="q-label">良い</span></button>
+        <button class="q-btn" onclick="selectQ(this,5)"><span class="q-emoji">😊</span><span class="q-label">とても良い</span></button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>就寝前にしたこと（当てはまるものを選択）</label>
+      <div class="habits-grid">
+        <div class="habit-chip" onclick="this.classList.toggle('selected')">📱 スマホを見た</div>
+        <div class="habit-chip bad" onclick="this.classList.toggle('selected')">☕ カフェイン摂取</div>
+        <div class="habit-chip bad" onclick="this.classList.toggle('selected')">🍺 アルコール摂取</div>
+        <div class="habit-chip" onclick="this.classList.toggle('selected')">📺 テレビを見た</div>
+        <div class="habit-chip" onclick="this.classList.toggle('selected')">🛁 入浴した</div>
+        <div class="habit-chip" onclick="this.classList.toggle('selected')">📖 読書した</div>
+        <div class="habit-chip" onclick="this.classList.toggle('selected')">🧘 瞑想した</div>
+        <div class="habit-chip bad" onclick="this.classList.toggle('selected')">💼 仕事をした</div>
+        <div class="habit-chip" onclick="this.classList.toggle('selected')">🌿 軽くストレッチ</div>
+        <div class="habit-chip bad" onclick="this.classList.toggle('selected')">😰 心配事を考えた</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>昨夜のメモ（気になることがあれば）</label>
+      <textarea id="sleep-note" placeholder="例）なかなか眠れなかった、夢を多く見た、途中で目が覚めた…"></textarea>
+    </div>
+
+    <!-- Efficiency calculator -->
+    <div class="efficiency-box" id="eff-box">
+      <div class="eff-number" id="eff-num">—</div>
+      <div class="eff-label">睡眠効率</div>
+      <div class="eff-status" id="eff-status">時刻を入力すると自動計算されます</div>
+      <div class="eff-tip" id="eff-tip"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="saveSleep()">💾 記録する</button>
+      <button class="btn-secondary" onclick="clearSleep()">クリア</button>
+    </div>
+    <div class="result-box" id="result-box">
+      <h4>✅ 記録しました</h4>
+      <p id="result-text"></p>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card">
+    <div class="card-title">📊 睡眠時間の推移（直近7日）</div>
+    <div class="sleep-chart">
+      <div class="chart-bars" id="chart-bars"></div>
+      <div style="display:flex;gap:0.5rem" id="chart-labels"></div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card">
+    <div class="card-title">📖 睡眠ログ</div>
+    <div class="log-row log-header">
+      <span>日付</span><span>就寝〜起床</span><span>睡眠効率</span><span>睡眠の質</span>
+    </div>
+    <div id="log-list"><div class="empty-state">まだ記録がありません。</div></div>
+  </div>
+
+  <!-- CBT-I Tips -->
+  <div class="card">
+    <div class="card-title">💡 CBT-I 改善のヒント</div>
+    <div style="display:flex;flex-direction:column;gap:0.8rem">
+      <div style="padding:1rem;background:var(--parchment);border-radius:12px;border-left:3px solid var(--accent)">
+        <strong style="font-size:0.85rem;color:var(--accent-dark)">刺激制御法</strong>
+        <p style="font-size:0.82rem;color:var(--ink-soft);line-height:1.7;margin-top:0.3rem">眠くなったときだけ床に入る。眠れなければ一度起きて、本を読むなど落ち着く活動をする。ベッドは「眠る場所」として脳に学習させます。</p>
+      </div>
+      <div style="padding:1rem;background:var(--parchment);border-radius:12px;border-left:3px solid var(--accent)">
+        <strong style="font-size:0.85rem;color:var(--accent-dark)">睡眠制限法</strong>
+        <p style="font-size:0.82rem;color:var(--ink-soft);line-height:1.7;margin-top:0.3rem">床にいる時間を「実際に眠れている時間＋30分」に制限する。最初は眠気が増すが、睡眠の深さと効率が改善されます。</p>
+      </div>
+      <div style="padding:1rem;background:var(--parchment);border-radius:12px;border-left:3px solid var(--accent)">
+        <strong style="font-size:0.85rem;color:var(--accent-dark)">起床時刻を固定する</strong>
+        <p style="font-size:0.82rem;color:var(--ink-soft);line-height:1.7;margin-top:0.3rem">前夜の眠りがどんなに悪くても、毎朝同じ時刻に起きる。体内時計が整い、就寝時刻も安定してきます。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// Safe localStorage wrapper
+function safeSetItem(key, value) {
+  try { localStorage.setItem(key, value); } catch(e) { console.warn('Storage full:', e); }
+}
+function safeGetItem(key, fallback) {
+  try { return localStorage.getItem(key) || fallback; } catch(e) { return fallback; }
+}
+let qualitySelected = null;
+let records = JSON.parse(safeGetItem('sleep-records', '[]'));
+const qLabels = {1:'最悪',2:'悪い',3:'普通',4:'良い',5:'とても良い'};
+
+function toMinutes(timeStr) {
+  const [h, m] = timeStr.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function calcEfficiency() {
+  const bed = toMinutes(document.getElementById('bed-time').value);
+  const sleep = toMinutes(document.getElementById('sleep-time').value);
+  const wake = toMinutes(document.getElementById('wake-time').value);
+  let inBed = wake - bed;
+  if (inBed < 0) inBed += 24 * 60;
+  let actualSleep = wake - sleep;
+  if (actualSleep < 0) actualSleep += 24 * 60;
+  const wakes = parseInt(document.getElementById('wake-count').value) || 0;
+  actualSleep -= wakes * 20;
+  if (actualSleep < 0) actualSleep = 0;
+  if (inBed === 0) return null;
+  return { eff: Math.round(actualSleep / inBed * 100), inBed, actualSleep };
+}
+
+['bed-time','sleep-time','wake-time','wake-count'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('change', updateEfficiency);
+  el.addEventListener('input', updateEfficiency);
+});
+
+function showError(msg) {
+  let el = document.getElementById('save-error');
+  if (!el) {
+    el = document.createElement('p');
+    el.id = 'save-error';
+    el.style.cssText = 'color:#c04040;font-size:0.82rem;margin-top:0.6rem;padding:0.5rem 0.8rem;background:rgba(192,64,64,0.08);border-radius:8px;';
+    document.querySelector('.btn-row').after(el);
+  }
+  el.textContent = '⚠ ' + msg;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+
+function updateEfficiency() {
+  const result = calcEfficiency();
+  if (!result) return;
+  const {eff, inBed, actualSleep} = result;
+  document.getElementById('eff-num').textContent = eff + '%';
+  let status, tip;
+  if (eff >= 85) { status = '✅ 良好な睡眠効率です'; tip = 'このまま維持しましょう。規則的な睡眠スケジュールを続けると効果的です。'; }
+  else if (eff >= 70) { status = '⚠️ やや低めです'; tip = '床にいる時間を少し短くすることで、睡眠の深さが改善することがあります。'; }
+  else { status = '❗ 睡眠効率が低い状態です'; tip = '睡眠制限法が効果的かもしれません。まずは起床時刻を固定してみましょう。'; }
+  document.getElementById('eff-status').textContent = status;
+  document.getElementById('eff-tip').textContent = tip;
+}
+
+function selectQ(btn, val) {
+  document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  qualitySelected = val;
+}
+
+function saveSleep() {
+  const bedM = toMinutes(document.getElementById('bed-time').value);
+  const sleepM = toMinutes(document.getElementById('sleep-time').value);
+  const wakeM = toMinutes(document.getElementById('wake-time').value);
+
+  // Validate: sleep time must be after bed time (allowing for midnight crossing)
+  let sleepDelay = sleepM - bedM;
+  if (sleepDelay < 0) sleepDelay += 1440;
+  if (sleepDelay > 480) {
+    showError('「眠り始めた時刻」が「床に入った時刻」より8時間以上後になっています。時刻を確認してください。');
+    return;
+  }
+
+  const result = calcEfficiency();
+  const habits = Array.from(document.querySelectorAll('.habit-chip.selected')).map(c => c.textContent.trim());
+  const record = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('ja-JP'),
+    bedTime: document.getElementById('bed-time').value,
+    sleepTime: document.getElementById('sleep-time').value,
+    wakeTime: document.getElementById('wake-time').value,
+    wakeCount: document.getElementById('wake-count').value,
+    quality: qualitySelected,
+    habits,
+    note: document.getElementById('sleep-note').value.trim(),
+    efficiency: result ? result.eff : null,
+    actualSleep: result ? result.actualSleep : null,
+  };
+  records.unshift(record);
+  safeSetItem('sleep-records', JSON.stringify(records));
+  const tip = result && result.eff >= 85 ? '睡眠効率は良好です。' : result ? `睡眠効率${result.eff}%。改善のヒントを参考にしてみてください。` : '';
+  document.getElementById('result-text').textContent = `就寝${record.bedTime}〜起床${record.wakeTime}を記録しました。${tip}`;
+  document.getElementById('result-box').classList.add('visible');
+  setTimeout(() => document.getElementById('result-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  renderAll();
+}
+
+function clearSleep() {
+  document.getElementById('bed-time').value = '23:00';
+  document.getElementById('sleep-time').value = '23:30';
+  document.getElementById('wake-time').value = '07:00';
+  document.getElementById('wake-count').value = '0';
+  document.getElementById('sleep-note').value = '';
+  document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.habit-chip').forEach(c => c.classList.remove('selected'));
+  qualitySelected = null;
+  document.getElementById('eff-num').textContent = '—';
+  document.getElementById('eff-status').textContent = '時刻を入力すると自動計算されます';
+  document.getElementById('eff-tip').textContent = '';
+  document.getElementById('result-box').classList.remove('visible');
+}
+
+function renderAll() {
+  renderChart();
+  renderLog();
+}
+
+function renderChart() {
+  const recent = records.slice(0, 7).reverse();
+  const barsEl = document.getElementById('chart-bars');
+  const labelsEl = document.getElementById('chart-labels');
+  if (recent.length === 0) { barsEl.innerHTML = '<div style="color:var(--ink-soft);font-size:0.82rem;padding:1rem">記録がありません</div>'; return; }
+  const maxH = 8 * 60;
+  barsEl.innerHTML = recent.map(r => {
+    const h = r.actualSleep || 0;
+    const pct = Math.min(100, h / maxH * 100);
+    const hrs = (h / 60).toFixed(1);
+    return `<div class="chart-bar-wrap"><div class="chart-val">${hrs}h</div><div class="chart-bar" style="height:${pct}%"></div></div>`;
+  }).join('');
+  labelsEl.innerHTML = recent.map(r => `<div style="flex:1;text-align:center"><div class="chart-label">${r.date.slice(-5)}</div></div>`).join('');
+}
+
+function renderLog() {
+  const list = document.getElementById('log-list');
+  if (records.length === 0) { list.innerHTML = '<div class="empty-state">まだ記録がありません。</div>'; return; }
+  list.innerHTML = records.slice(0, 10).map(r => `
+    <div class="log-row">
+      <span>${r.date}</span>
+      <span>${r.bedTime}〜${r.wakeTime}</span>
+      <span>${r.efficiency != null ? r.efficiency + '%' : '—'}</span>
+      <span>${r.quality ? qLabels[r.quality] : '—'}</span>
+    </div>`).join('');
+}
+
+renderAll();
+updateEfficiency();
+</script>
+</body>
+</html>

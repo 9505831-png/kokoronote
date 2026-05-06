@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>こころのノート — 心理セルフケアツール集</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;500&family=Zen+Antique+Soft&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sage: #7a9e7e;
+  --sage-light: #b8d4bb;
+  --sage-dark: #4d7352;
+  --sage-muted: #e8f0e9;
+  --cream: #f7f2ea;
+  --parchment: #ede6d6;
+  --parchment-dark: #d9cfba;
+  --ink: #2c3a2e;
+  --ink-soft: #4a5e4d;
+  --ink-muted: #7a8e7c;
+  --rust: #b5673d;
+  --rust-light: #e8c4b0;
+  --sky: #6a9ab0;
+  --sky-light: #c5dce8;
+  --gold: #c4963a;
+  --gold-light: #f0dea8;
+  --mauve: #9b7ea8;
+  --mauve-light: #ddd0e8;
+  --terra: #8b6355;
+  --terra-light: #e0cec8;
+  --white: #fdfaf5;
+  --shadow-soft: rgba(44,58,46,0.08);
+  --shadow-med: rgba(44,58,46,0.14);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Noise texture overlay ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Background blobs ── */
+.bg-blob {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+}
+.bg-blob-1 { width: 600px; height: 600px; background: rgba(122,158,126,0.18); top: -150px; left: -100px; }
+.bg-blob-2 { width: 500px; height: 500px; background: rgba(106,154,176,0.13); bottom: 200px; right: -120px; }
+.bg-blob-3 { width: 400px; height: 400px; background: rgba(196,150,58,0.1); top: 50%; left: 30%; }
+
+/* ── Nav ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2.5rem;
+  background: rgba(247,242,234,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(122,158,126,0.18);
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+}
+
+.nav-logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 8px rgba(77,115,82,0.3);
+}
+
+.nav-logo span {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.05em;
+}
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--sage-dark); }
+
+/* ── Hero ── */
+.hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8rem 2rem 4rem;
+}
+
+.hero-eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sage-dark);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: riseIn 0.8s ease 0.2s forwards;
+}
+
+.hero-title {
+  font-family: 'Zen Antique Soft', serif;
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: riseIn 0.9s ease 0.4s forwards;
+}
+
+.hero-title em {
+  font-style: normal;
+  color: var(--sage-dark);
+  position: relative;
+}
+
+.hero-title em::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--sage-light), var(--sage));
+  border-radius: 2px;
+}
+
+.hero-desc {
+  font-size: 1rem;
+  color: var(--ink-soft);
+  line-height: 1.9;
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  font-weight: 300;
+  opacity: 0;
+  animation: riseIn 0.9s ease 0.6s forwards;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+  color: white;
+  text-decoration: none;
+  padding: 0.95rem 2.2rem;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 24px rgba(77,115,82,0.35);
+  transition: all 0.25s;
+  opacity: 0;
+  animation: riseIn 0.9s ease 0.8s forwards;
+}
+
+.hero-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 32px rgba(77,115,82,0.45);
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  animation: riseIn 1s ease 1.2s forwards;
+}
+
+.hero-scroll span {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: var(--ink-muted);
+}
+
+.scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--sage-light), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.4; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.1); }
+}
+
+/* ── Decorative circles in hero ── */
+.hero-deco {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-deco-1 {
+  width: 320px; height: 320px;
+  border: 1px solid rgba(122,158,126,0.2);
+  top: 15%; right: 8%;
+  animation: rotateSlow 40s linear infinite;
+}
+
+.hero-deco-2 {
+  width: 180px; height: 180px;
+  border: 1px solid rgba(196,150,58,0.15);
+  bottom: 20%; left: 6%;
+  animation: rotateSlow 30s linear infinite reverse;
+}
+
+@keyframes rotateSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ── Section common ── */
+section {
+  position: relative;
+  z-index: 1;
+}
+
+.section-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* ── Philosophy ── */
+.philosophy {
+  padding: 6rem 0;
+  background: var(--white);
+  border-top: 1px solid rgba(122,158,126,0.12);
+  border-bottom: 1px solid rgba(122,158,126,0.12);
+}
+
+.philosophy-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+@media (max-width: 700px) {
+  .philosophy-inner { grid-template-columns: 1fr; gap: 2rem; }
+}
+
+.philosophy-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sage-dark);
+  margin-bottom: 1rem;
+}
+
+.philosophy-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 1.8rem;
+  line-height: 1.5;
+  color: var(--ink);
+  margin-bottom: 1.2rem;
+}
+
+.philosophy-body {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 2;
+  font-weight: 300;
+}
+
+.philosophy-pillars {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.pillar {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1rem 1.2rem;
+  background: var(--cream);
+  border-radius: 14px;
+  border-left: 3px solid var(--sage-light);
+}
+
+.pillar-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+.pillar h4 {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+}
+
+.pillar p {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+/* ── Tools section ── */
+.tools-section {
+  padding: 7rem 0;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.section-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sage-dark);
+  margin-bottom: 0.8rem;
+  display: block;
+}
+
+.section-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 2rem;
+  color: var(--ink);
+  margin-bottom: 0.8rem;
+}
+
+.section-desc {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* ── Tool cards grid ── */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.4rem;
+}
+
+@media (max-width: 900px) { .tools-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .tools-grid { grid-template-columns: 1fr; } }
+
+.tool-card {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 1.8rem;
+  border: 1px solid rgba(122,158,126,0.12);
+  box-shadow: 0 4px 20px var(--shadow-soft);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.tool-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  border-radius: 20px;
+}
+
+.tool-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px var(--shadow-med);
+}
+
+.tool-card:hover::before { opacity: 1; }
+
+.tool-card:visited { color: inherit; }
+
+/* Color themes per card */
+.card-cbt::before { background: linear-gradient(135deg, rgba(122,158,126,0.06), rgba(122,158,126,0.02)); }
+.card-cbt { border-top: 3px solid var(--sage); }
+.card-cbt .card-icon-bg { background: var(--sage-muted); }
+.card-cbt .card-tag { background: var(--sage-muted); color: var(--sage-dark); }
+
+.card-mindful::before { background: linear-gradient(135deg, rgba(106,154,176,0.06), rgba(106,154,176,0.02)); }
+.card-mindful { border-top: 3px solid var(--sky); }
+.card-mindful .card-icon-bg { background: var(--sky-light); }
+.card-mindful .card-tag { background: var(--sky-light); color: var(--sky); }
+
+.card-act::before { background: linear-gradient(135deg, rgba(196,150,58,0.07), rgba(196,150,58,0.02)); }
+.card-act { border-top: 3px solid var(--gold); }
+.card-act .card-icon-bg { background: var(--gold-light); }
+.card-act .card-tag { background: var(--gold-light); color: #8a6520; }
+
+.card-stress::before { background: linear-gradient(135deg, rgba(155,126,168,0.07), rgba(155,126,168,0.02)); }
+.card-stress { border-top: 3px solid var(--mauve); }
+.card-stress .card-icon-bg { background: var(--mauve-light); }
+.card-stress .card-tag { background: var(--mauve-light); color: #5e3d72; }
+
+.card-sleep::before { background: linear-gradient(135deg, rgba(106,154,176,0.08), rgba(77,115,82,0.04)); }
+.card-sleep { border-top: 3px solid #5584a0; }
+.card-sleep .card-icon-bg { background: #d8eaf3; }
+.card-sleep .card-tag { background: #d8eaf3; color: #3a6880; }
+
+.card-selfcomp::before { background: linear-gradient(135deg, rgba(181,103,61,0.06), rgba(181,103,61,0.02)); }
+.card-selfcomp { border-top: 3px solid var(--rust); }
+.card-selfcomp .card-icon-bg { background: var(--rust-light); }
+.card-selfcomp .card-tag { background: var(--rust-light); color: #7a3d1e; }
+
+.card-resilience::before { background: linear-gradient(135deg, rgba(139,99,85,0.06), rgba(139,99,85,0.02)); }
+.card-resilience { border-top: 3px solid var(--terra); }
+.card-resilience .card-icon-bg { background: var(--terra-light); }
+.card-resilience .card-tag { background: var(--terra-light); color: #5a3328; }
+
+.card-emotion::before { background: linear-gradient(135deg, rgba(122,158,126,0.05), rgba(155,126,168,0.05)); }
+.card-emotion { border-top: 3px solid #8ba87d; }
+.card-emotion .card-icon-bg { background: #e2eede; }
+.card-emotion .card-tag { background: #e2eede; color: #4d6e46; }
+
+.card-gratitude::before { background: linear-gradient(135deg, rgba(196,150,58,0.08), rgba(181,103,61,0.04)); }
+.card-gratitude { border-top: 3px solid #c4963a; }
+.card-gratitude .card-icon-bg { background: #f5e8c8; }
+.card-gratitude .card-tag { background: #f5e8c8; color: #8a5e1a; }
+
+.card-icon-bg {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 1.1rem;
+  flex-shrink: 0;
+}
+
+.card-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.65rem;
+  border-radius: 20px;
+  margin-bottom: 0.8rem;
+}
+
+.card-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.6rem;
+  line-height: 1.4;
+}
+
+.card-desc {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+  flex: 1;
+  margin-bottom: 1.2rem;
+}
+
+.card-techniques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.3rem;
+}
+
+.technique-pill {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.55rem;
+  background: var(--parchment);
+  color: var(--ink-soft);
+  border-radius: 10px;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(122,158,126,0.1);
+}
+
+.card-status {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+}
+
+.status-dot.available { background: var(--sage); }
+.status-dot.coming { background: var(--parchment-dark); }
+
+.card-arrow {
+  font-size: 1rem;
+  color: var(--ink-muted);
+  transition: transform 0.2s;
+}
+
+.tool-card:hover .card-arrow { transform: translateX(4px); }
+
+/* Featured card (CBT — already built) */
+.card-featured {
+  grid-column: span 2;
+  flex-direction: row;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+@media (max-width: 900px) { .card-featured { grid-column: span 1; flex-direction: column; } }
+
+.card-featured .card-content { flex: 1; }
+
+.card-featured-badge {
+  position: absolute;
+  top: 1.2rem; right: 1.2rem;
+  background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+  color: white;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+}
+
+/* ── Coming soon card ── */
+.card-coming {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.card-coming:hover {
+  transform: none;
+  box-shadow: 0 4px 20px var(--shadow-soft);
+}
+
+/* ── Stats ── */
+.stats-band {
+  background: var(--ink);
+  padding: 4rem 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.stats-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 20% 50%, rgba(122,158,126,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 50%, rgba(106,154,176,0.1) 0%, transparent 60%);
+}
+
+.stats-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  text-align: center;
+}
+
+@media (max-width: 600px) { .stats-inner { grid-template-columns: 1fr; } }
+
+.stat-number {
+  font-family: 'Zen Antique Soft', serif;
+  font-size: 3rem;
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 0.4rem;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--sage-light);
+  letter-spacing: 0.08em;
+}
+
+/* ── How it works ── */
+.how-section {
+  padding: 7rem 0;
+  background: var(--white);
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-top: 3rem;
+}
+
+@media (max-width: 700px) { .steps-grid { grid-template-columns: 1fr; } }
+
+.step {
+  text-align: center;
+  padding: 2rem 1.5rem;
+  position: relative;
+}
+
+.step-num {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--sage-muted), var(--parchment));
+  border: 2px solid var(--sage-light);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--sage-dark);
+  margin: 0 auto 1.2rem;
+}
+
+.step h3 {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 1rem;
+  color: var(--ink);
+  margin-bottom: 0.6rem;
+}
+
+.step p {
+  font-size: 0.83rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+
+/* connector between steps */
+.step::after {
+  content: '→';
+  position: absolute;
+  right: -1rem;
+  top: 2rem;
+  color: var(--sage-light);
+  font-size: 1.5rem;
+}
+
+.step:last-child::after { display: none; }
+
+@media (max-width: 700px) {
+  .step::after { content: '↓'; right: auto; top: auto; bottom: -1.5rem; left: 50%; transform: translateX(-50%); }
+}
+
+/* ── CTA section ── */
+.cta-section {
+  padding: 7rem 0;
+  text-align: center;
+}
+
+.cta-box {
+  background: linear-gradient(135deg, var(--ink) 0%, #1a2e1d 100%);
+  border-radius: 28px;
+  padding: 4rem 3rem;
+  max-width: 700px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 30% 40%, rgba(122,158,126,0.2) 0%, transparent 60%);
+}
+
+.cta-box-inner { position: relative; z-index: 1; }
+
+.cta-title {
+  font-family: 'Zen Antique Soft', serif;
+  font-size: 2.2rem;
+  color: var(--white);
+  margin-bottom: 1rem;
+  line-height: 1.4;
+}
+
+.cta-desc {
+  font-size: 0.9rem;
+  color: var(--sage-light);
+  line-height: 1.9;
+  margin-bottom: 2rem;
+  font-weight: 300;
+}
+
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: linear-gradient(135deg, var(--sage-light), var(--sage));
+  color: var(--ink);
+  text-decoration: none;
+  padding: 1rem 2.5rem;
+  border-radius: 50px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: all 0.25s;
+  box-shadow: 0 4px 20px rgba(122,158,126,0.4);
+}
+
+.cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(122,158,126,0.5);
+}
+
+/* ── Footer ── */
+footer {
+  background: var(--ink);
+  color: var(--ink-muted);
+  padding: 3rem 2rem;
+  text-align: center;
+  border-top: 1px solid rgba(122,158,126,0.15);
+}
+
+footer .footer-logo {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 1.1rem;
+  color: var(--white);
+  margin-bottom: 0.5rem;
+}
+
+footer p {
+  font-size: 0.78rem;
+  line-height: 1.8;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+footer .footer-note {
+  margin-top: 1.5rem;
+  font-size: 0.72rem;
+  color: rgba(122,158,126,0.6);
+}
+
+/* ── Scroll reveal ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Keyframes ── */
+@keyframes riseIn {
+  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+/* ── Mobile nav ── */
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+  nav { padding: 1rem 1.5rem; }
+  .hero-title { font-size: 2.4rem; }
+  .cta-box { padding: 2.5rem 1.5rem; }
+  .cta-title { font-size: 1.7rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-blob bg-blob-1"></div>
+<div class="bg-blob bg-blob-2"></div>
+<div class="bg-blob bg-blob-3"></div>
+
+<!-- Nav -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">🌿</div>
+    <span>こころのノート</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#tools">ツール一覧</a></li>
+    <li><a href="#how">使い方</a></li>
+    <li><a href="#about">このサイトについて</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-deco hero-deco-1"></div>
+  <div class="hero-deco hero-deco-2"></div>
+
+  <p class="hero-eyebrow">心理学に基づくセルフケアツール</p>
+
+  <h1 class="hero-title">
+    自分のこころを、<br><em>やさしく</em>知る場所
+  </h1>
+
+  <p class="hero-desc">
+    認知行動療法・マインドフルネス・ACTなど、<br>
+    科学的根拠のある心理技法を、<br>
+    いつでも・気軽に・無料で使えるツールにしました。
+  </p>
+
+  <a href="#tools" class="hero-cta">
+    ツールをさがす <span>↓</span>
+  </a>
+
+  <div class="hero-scroll">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Philosophy -->
+<section class="philosophy" id="about">
+  <div class="philosophy-inner">
+    <div class="reveal">
+      <p class="philosophy-label">このサイトについて</p>
+      <h2 class="philosophy-title">治療ではなく、<br>日常のとなりに</h2>
+      <p class="philosophy-body">
+        このサイトのツールは、診断や治療を目的としていません。<br><br>
+        心理学の知見を「日常のセルフケア」として使いやすい形にすることで、
+        もやもやした気持ちを整理したり、行動のヒントを見つけたりする
+        ちょっとした助けになれたらと思っています。
+      </p>
+    </div>
+    <div class="philosophy-pillars reveal" style="transition-delay:0.15s">
+      <div class="pillar">
+        <span class="pillar-icon">📚</span>
+        <div>
+          <h4>根拠に基づく技法</h4>
+          <p>CBT・ACT・マインドフルネスなど、研究実績のある心理技法のみを採用しています。</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <span class="pillar-icon">🔒</span>
+        <div>
+          <h4>プライバシーを大切に</h4>
+          <p>記録はすべてお使いのブラウザ内に保存され、外部サーバーには送信されません。</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <span class="pillar-icon">🆓</span>
+        <div>
+          <h4>すべて無料・登録不要</h4>
+          <p>アカウント作成なし、料金なし。今すぐ使い始められます。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tools -->
+<section class="tools-section" id="tools">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-label">Tool Collection</span>
+      <h2 class="section-title">ツール一覧</h2>
+      <p class="section-desc">9つの心理技法に基づくツールを用意しています。気になるものから使ってみてください。</p>
+    </div>
+
+    <div class="tools-grid">
+
+      <!-- ① CBT — Available (featured) -->
+      <a href="cbt-tool.html" class="tool-card card-cbt card-featured reveal">
+        <span class="card-featured-badge">✦ 公開中</span>
+        <div class="card-icon-bg">🧠</div>
+        <div class="card-content">
+          <span class="card-tag">認知行動療法</span>
+          <h3 class="card-title">認知再構成 ＋ 行動活性化</h3>
+          <p class="card-desc">ネガティブな思考パターンに気づき、より現実的な見方を探す「認知再構成」と、小さな行動から活力を取り戻す「行動活性化」の2つを組み合わせたCBTの中核ツールです。</p>
+          <div class="card-techniques">
+            <span class="technique-pill">自動思考の記録</span>
+            <span class="technique-pill">認知の歪み同定</span>
+            <span class="technique-pill">行動計画</span>
+            <span class="technique-pill">振り返り</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-status"><span class="status-dot available"></span>今すぐ使える</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- ② Mindfulness -->
+      <a href="mindfulness.html" class="tool-card card-mindful reveal" style="transition-delay:0.05s">
+        <div class="card-icon-bg">🧘</div>
+        <span class="card-tag">マインドフルネス</span>
+        <h3 class="card-title">ガイド付き瞑想タイマー</h3>
+        <p class="card-desc">呼吸法・ボディスキャン・観察瞑想をガイド付きで実践。注意を「今ここ」に戻す練習を毎日5分から始められます。</p>
+        <div class="card-techniques">
+          <span class="technique-pill">呼吸瞑想</span>
+          <span class="technique-pill">ボディスキャン</span>
+          <span class="technique-pill">観察瞑想</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-status"><span class="status-dot available"></span>今すぐ使える</span>
+          <span class="card-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- ③ ACT -->
+      <a href="act.html" class="tool-card card-act reveal" style="transition-delay:0.1s">
+        <div class="card-icon-bg">🌱</div>
+        <span class="card-tag">ACT</span>
+        <h3 class="card-title">価値観の明確化ワーク</h3>
+        <p class="card-desc">アクセプタンス＆コミットメント・セラピーの核心。「自分が本当に大切にしたいこと」を明確にし、価値に沿った行動目標を立てます。</p>
+        <div class="card-techniques">
+          <span class="technique-pill">価値の探索</span>
+          <span class="technique-pill">脱フュージョン</span>
+          <span class="technique-pill">コミット</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-status"><span class="status-dot available"></span>今すぐ使える</span>
+          <span class="card-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- ④ Stress Inoculation -->
+      <a href="stress.html" class="tool-card card-stress reveal" style="transition-delay:0.15s">
+        <div class="card-icon-bg">🛡️</div>
+        <span class="card-tag">ストレス免疫訓練</span>
+        <h3 class="card-title">ストレス対処プランナー</h3>
+        <p class="card-desc">ストレスの引き金・身体サイン・対処行動を事前に整理。「いざというとき」のためのパーソナル対処マニュアルを作ります。</p>
+        <div class="card-techniques">
+          <span class="technique-pill">ストレッサー同定</span>
+          <span class="technique-pill">コーピングリスト</span>
+          <span class="technique-pill">実行計画</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-status"><span class="status-dot available"></span>今すぐ使える</span>
+          <span class="card-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- ⑤ Sleep hygiene -->
+      <a href="sleep.html" class="tool-card card-sleep reveal" style="transition-delay:0.2s">
+        <div class="card-icon-bg">🌙</div>
+        <span class="card-tag">睡眠衛生 / 認知療法</span>
+        <h3 class="card-title">睡眠日誌 ＋ 改善プラン</h3>
+        <p class="card-desc">睡眠の質・就寝前の習慣・睡眠効率を記録・可視化。不眠の認知行動療法（CBT-I）に基づいた改善プランを提案します。</p>
+        <div class="card-techniques">
+          <span class="technique-pill">睡眠ログ</span>
+          <span class="technique-pill">睡眠効率計算</span>
+          <span class="technique-pill">刺激制御法</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-status"><span class="status-dot available"></span>今すぐ使える</span>
+          <span class="card-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- ⑥ Self-compassion -->
+      <a href="selfcompassion.html" class="tool-card card-selfcomp reveal" style="transition-delay:0.25s">
+        <div class="card-icon-bg">🤗</div>
+        <span class="card-tag">セルフ・コンパッション</span>
+        <h3 class="card-title">やさしい自己対話ワーク</h3>
+        <p class="card-desc">クリスティン・ネフの研究に基づく「自分への思いやり」の練習。自己批判の声を和らげ、困難なときも自分を支えられるようになります。</p>
+        <div class="card-techniques">
+          <span class="technique-pill">コンパッション日記</span>
+          <span class="technique-pill">自己批判の変換</span>
+          <span class="technique-pill">やさしい手紙</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-status"><span class="status-dot available"></span>今すぐ使える</span>
+          <span class="card-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- ⑦ Resilience -->
+      <a href="resilience.html" class="tool-card card-resilience reveal" style="transition-delay:0.3s">
+        <div class="card-icon-bg">🌳</div>
+        <span class="card-tag">レジリエンス強化</span>
+        <h3 class="card-title">強みの発見 ＆ 活用ツール</h3>
+        <p class="card-desc">ポジティブ心理学（VIA強み分類）に基づき、自分の「強み」を発見・活用する練習。逆境を乗り越える心の筋肉を育てます。</p>
+        <div class="card-techniques">
+          <span class="technique-pill">強み棚卸し</span>
+          <span class="technique-pill">活用プラン</span>
+          <span class="technique-pill">成功体験記録</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-status"><span class="status-dot available"></span>今すぐ使える</span>
+          <span class="card-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- ⑧ Emotion regulation -->
+      <a href="emotion.html" class="tool-card card-emotion reveal" style="transition-delay:0.35s">
+        <div class="card-icon-bg">🌊</div>
+        <span class="card-tag">感情調節（DBT）</span>
+        <h3 class="card-title">感情サーフィン日誌</h3>
+        <p class="card-desc">弁証法的行動療法（DBT）の感情調節スキルを日常で練習。感情の波に飲まれず、観察・命名・受容する力を育てます。</p>
+        <div class="card-techniques">
+          <span class="technique-pill">感情の命名</span>
+          <span class="technique-pill">トリガー分析</span>
+          <span class="technique-pill">スキル練習</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-status"><span class="status-dot available"></span>今すぐ使える</span>
+          <span class="card-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- ⑨ Gratitude -->
+      <a href="gratitude.html" class="tool-card card-gratitude reveal" style="transition-delay:0.4s">
+        <div class="card-icon-bg">✨</div>
+        <span class="card-tag">ポジティブ心理学</span>
+        <h3 class="card-title">感謝日記 ＆ 三つのよいこと</h3>
+        <p class="card-desc">マーティン・セリグマンの研究に基づく「三つのよいこと」ワーク。毎日の小さなよいことに気づく習慣が、幸福感を高めます。</p>
+        <div class="card-techniques">
+          <span class="technique-pill">感謝の記録</span>
+          <span class="technique-pill">三つのよいこと</span>
+          <span class="technique-pill">幸福度トラッキング</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-status"><span class="status-dot available"></span>今すぐ使える</span>
+          <span class="card-arrow">→</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<div class="stats-band">
+  <div class="stats-inner">
+    <div class="reveal">
+      <div class="stat-number">9</div>
+      <div class="stat-label">心理技法に基づくツール</div>
+    </div>
+    <div class="reveal" style="transition-delay:0.1s">
+      <div class="stat-number">0円</div>
+      <div class="stat-label">すべて無料・登録不要</div>
+    </div>
+    <div class="reveal" style="transition-delay:0.2s">
+      <div class="stat-number">100%</div>
+      <div class="stat-label">ブラウザ内でデータ保存</div>
+    </div>
+  </div>
+</div>
+
+<!-- How it works -->
+<section class="how-section" id="how">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-label">How to Use</span>
+      <h2 class="section-title">使い方</h2>
+      <p class="section-desc">むずかしい準備はいりません。気になったときに、すぐ始められます。</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step reveal">
+        <div class="step-num">一</div>
+        <h3>ツールを選ぶ</h3>
+        <p>今の気分や目的に合ったツールをリストから選んでください。はじめてなら「認知再構成」がおすすめです。</p>
+      </div>
+      <div class="step reveal" style="transition-delay:0.1s">
+        <div class="step-num">二</div>
+        <h3>気持ちを書き出す</h3>
+        <p>状況・感情・考えをそのまま書いてみましょう。「正しく書こう」としなくて大丈夫。書くこと自体が助けになります。</p>
+      </div>
+      <div class="step reveal" style="transition-delay:0.2s">
+        <div class="step-num">三</div>
+        <h3>記録を振り返る</h3>
+        <p>記録が積み重なると、思考・感情のパターンが見えてきます。変化に気づくこと自体が、こころの回復につながります。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-inner">
+    <div class="cta-box reveal">
+      <div class="cta-box-inner">
+        <h2 class="cta-title">まず、一歩。<br>今日から始めてみませんか。</h2>
+        <p class="cta-desc">登録も、ダウンロードも、料金も必要ありません。<br>ブラウザを開けば、いつでも使えます。</p>
+        <a href="cbt-tool.html" class="cta-btn">🌿 CBTツールを使ってみる</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">🌿 こころのノート</div>
+  <p>
+    このサイトのツールは、心理的セルフケアを目的としたものです。<br>
+    医療的な診断・治療の代替ではありません。<br>
+    深刻な状態が続く場合は、専門家にご相談ください。
+  </p>
+  <p class="footer-note">© 2025 こころのノート — 心理セルフケアツール集</p>
+</footer>
+
+<script>
+// Scroll reveal
+const revealEls = document.querySelectorAll('.reveal');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+
+revealEls.forEach(el => observer.observe(el));
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+</body>
+</html>

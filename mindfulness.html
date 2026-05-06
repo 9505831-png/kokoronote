@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>こころのノート — マインドフルネス瞑想</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #6a9ab0; --accent-light: #c5dce8; --accent-dark: #3a6880;
+  --cream: #f5f0e8; --parchment: #ede6d6; --ink: #2c3a2e; --ink-soft: #4a5e4d;
+  --sage: #7a9e7e; --sage-dark: #4d7352; --white: #fdfaf5; --shadow: rgba(44,58,46,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans JP', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh;
+  background-image: radial-gradient(ellipse at 20% 20%, rgba(106,154,176,0.12) 0%, transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(122,158,126,0.10) 0%, transparent 60%); }
+header { background: var(--white); border-bottom: 1px solid rgba(106,154,176,0.25); padding: 1.2rem 2rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 2px 12px var(--shadow); position: sticky; top: 0; z-index: 100; }
+.logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+header h1 { font-family: 'Noto Serif JP', serif; font-size: 1.3rem; font-weight: 600; color: var(--ink); letter-spacing: 0.05em; }
+header p { font-size: 0.75rem; color: var(--ink-soft); margin-top: 0.1rem; }
+.back-link { margin-left: auto; font-size: 0.8rem; color: var(--accent-dark); text-decoration: none; display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border: 1px solid rgba(106,154,176,0.3); border-radius: 20px; transition: all 0.2s; }
+.back-link:hover { background: var(--accent-light); }
+.container { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+.section-header { margin-bottom: 2rem; }
+.section-header h2 { font-family: 'Noto Serif JP', serif; font-size: 1.6rem; font-weight: 600; color: var(--ink); margin-bottom: 0.4rem; }
+.section-header p { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.7; }
+.card { background: var(--white); border-radius: 16px; padding: 1.8rem; margin-bottom: 1.5rem; box-shadow: 0 2px 16px var(--shadow); border: 1px solid rgba(106,154,176,0.15); }
+.card-title { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 1rem; }
+.tip-box { background: linear-gradient(135deg, rgba(106,154,176,0.08), rgba(122,158,126,0.06)); border: 1px solid rgba(106,154,176,0.25); border-radius: 12px; padding: 1.1rem 1.3rem; margin-bottom: 1.5rem; display: flex; gap: 0.8rem; }
+.tip-box p { font-size: 0.83rem; color: var(--ink-soft); line-height: 1.7; }
+
+/* Mode selector */
+.mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-bottom: 1.5rem; }
+.mode-btn { padding: 1rem; border: 1.5px solid var(--parchment); border-radius: 12px; background: var(--parchment); cursor: pointer; text-align: center; transition: all 0.2s; font-family: 'Noto Sans JP', sans-serif; }
+.mode-btn:hover, .mode-btn.active { border-color: var(--accent); background: var(--accent-light); }
+.mode-btn .mode-icon { font-size: 1.6rem; display: block; margin-bottom: 0.4rem; }
+.mode-btn .mode-name { font-size: 0.82rem; font-weight: 600; color: var(--ink); display: block; }
+.mode-btn .mode-time { font-size: 0.72rem; color: var(--ink-soft); }
+
+/* Duration */
+.duration-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.dur-btn { padding: 0.5rem 1.2rem; border: 1.5px solid var(--parchment); border-radius: 20px; background: var(--parchment); cursor: pointer; font-size: 0.82rem; color: var(--ink-soft); transition: all 0.2s; font-family: 'Noto Sans JP', sans-serif; }
+.dur-btn:hover, .dur-btn.active { border-color: var(--accent); background: var(--accent-light); color: var(--accent-dark); font-weight: 600; }
+
+/* Timer */
+.timer-area { display: flex; flex-direction: column; align-items: center; padding: 2rem 0; }
+.timer-ring { position: relative; width: 200px; height: 200px; }
+.timer-ring svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--parchment); stroke-width: 8; }
+.ring-progress { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.timer-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; }
+.timer-display { font-family: 'Noto Serif JP', serif; font-size: 2.8rem; font-weight: 300; color: var(--ink); }
+.timer-phase { font-size: 0.78rem; color: var(--accent-dark); font-weight: 600; letter-spacing: 0.08em; }
+.timer-controls { display: flex; gap: 1rem; margin-top: 1.5rem; }
+.ctrl-btn { padding: 0.8rem 2rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'Noto Sans JP', sans-serif; }
+.ctrl-start { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: white; border: none; box-shadow: 0 4px 12px rgba(58,104,128,0.3); }
+.ctrl-start:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(58,104,128,0.4); }
+.ctrl-reset { background: var(--parchment); color: var(--ink-soft); border: 1.5px solid rgba(106,154,176,0.3); }
+.ctrl-reset:hover { background: var(--cream); }
+
+/* Guide text */
+.guide-box { background: linear-gradient(135deg, rgba(106,154,176,0.08), rgba(106,154,176,0.04)); border: 1px solid rgba(106,154,176,0.2); border-radius: 12px; padding: 1.2rem 1.5rem; margin-top: 1.5rem; min-height: 80px; text-align: center; }
+.guide-text { font-family: 'Noto Serif JP', serif; font-size: 1rem; color: var(--ink); line-height: 1.9; }
+
+/* Breath visual */
+.breath-circle { width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle, rgba(106,154,176,0.4), rgba(106,154,176,0.1)); margin: 1rem auto; transition: transform 4s ease-in-out; }
+.breath-circle.expand { transform: scale(1.6); }
+.breath-circle.hold { transform: scale(1.6); }
+.breath-circle.shrink { transform: scale(1); }
+
+/* Log */
+.session-log { margin-top: 0.5rem; }
+.log-item { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; background: var(--parchment); border-radius: 10px; margin-bottom: 0.5rem; font-size: 0.85rem; }
+.log-date { color: var(--ink-soft); }
+.log-detail { font-weight: 500; color: var(--accent-dark); }
+.empty-state { text-align: center; padding: 2rem; color: var(--ink-soft); font-size: 0.88rem; }
+
+/* Mood selector after session */
+.post-session { display: none; }
+.post-session.visible { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.mood-row { display: flex; justify-content: space-around; gap: 0.5rem; margin: 0.8rem 0; }
+.mood-btn { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; cursor: pointer; padding: 0.6rem; border-radius: 10px; border: 2px solid transparent; transition: all 0.2s; font-family: 'Noto Sans JP', sans-serif; background: none; }
+.mood-btn:hover, .mood-btn.selected { background: var(--accent-light); border-color: var(--accent); }
+.mood-btn .emoji { font-size: 1.6rem; }
+.mood-btn span { font-size: 0.7rem; color: var(--ink-soft); }
+.save-btn { width: 100%; padding: 0.85rem; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: white; border: none; border-radius: 10px; font-family: 'Noto Sans JP', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; margin-top: 0.8rem; transition: all 0.2s; }
+.save-btn:hover { transform: translateY(-1px); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-icon">🧘</div>
+  <div><h1>マインドフルネス瞑想</h1><p>こころのノート</p></div>
+  <a href="index.html" class="back-link">← ホームへ</a>
+</header>
+<div class="container">
+  <div class="section-header">
+    <h2>ガイド付き瞑想タイマー</h2>
+    <p>呼吸法・ボディスキャン・観察瞑想の3つのモードで、「今ここ」に注意を向ける練習をします。</p>
+  </div>
+  <div class="tip-box"><span>💡</span><p>瞑想は「雑念をなくすこと」が目標ではありません。雑念に気づいて、そっと注意を戻すこと自体が練習です。うまくできなくて当然です。</p></div>
+
+  <!-- Mode -->
+  <div class="card">
+    <div class="card-title">🧘 瞑想モードを選ぶ</div>
+    <div class="mode-grid">
+      <button class="mode-btn active" onclick="selectMode(this,'breath')">
+        <span class="mode-icon">🌬️</span><span class="mode-name">呼吸瞑想</span><span class="mode-time">初心者向け</span>
+      </button>
+      <button class="mode-btn" onclick="selectMode(this,'body')">
+        <span class="mode-icon">🌊</span><span class="mode-name">ボディスキャン</span><span class="mode-time">緊張をほぐす</span>
+      </button>
+      <button class="mode-btn" onclick="selectMode(this,'observe')">
+        <span class="mode-icon">☁️</span><span class="mode-name">観察瞑想</span><span class="mode-time">思考を観る</span>
+      </button>
+    </div>
+    <div class="card-title" style="margin-top:1rem">⏱️ 時間を選ぶ</div>
+    <div class="duration-row">
+      <button class="dur-btn active" onclick="selectDuration(this, 3)">3分</button>
+      <button class="dur-btn" onclick="selectDuration(this, 5)">5分</button>
+      <button class="dur-btn" onclick="selectDuration(this, 10)">10分</button>
+      <button class="dur-btn" onclick="selectDuration(this, 15)">15分</button>
+      <button class="dur-btn" onclick="selectDuration(this, 20)">20分</button>
+    </div>
+  </div>
+
+  <!-- Timer -->
+  <div class="card">
+    <div class="card-title">▶️ タイマー</div>
+    <div class="timer-area">
+      <div class="timer-ring">
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <circle class="ring-bg" cx="100" cy="100" r="88"/>
+          <circle class="ring-progress" id="ring" cx="100" cy="100" r="88" stroke-dasharray="553" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-inner">
+          <div class="timer-display" id="timer-display">3:00</div>
+          <div class="timer-phase" id="timer-phase">準備</div>
+        </div>
+      </div>
+      <div class="breath-circle" id="breath-circle"></div>
+      <div class="timer-controls">
+        <button class="ctrl-btn ctrl-start" id="start-btn" onclick="toggleTimer()">▶ 開始</button>
+        <button class="ctrl-btn ctrl-reset" onclick="resetTimer()">↺ リセット</button>
+      </div>
+    </div>
+    <div class="guide-box">
+      <div class="guide-text" id="guide-text">モードと時間を選んで「開始」を押してください。</div>
+    </div>
+  </div>
+
+  <!-- Post session -->
+  <div class="card post-session" id="post-session">
+    <div class="card-title">✅ セッション完了 — 今の気分は？</div>
+    <div class="mood-row">
+      <button class="mood-btn" onclick="selectPostMood(this,1)"><span class="emoji">😌</span><span>穏やか</span></button>
+      <button class="mood-btn" onclick="selectPostMood(this,2)"><span class="emoji">😊</span><span>すっきり</span></button>
+      <button class="mood-btn" onclick="selectPostMood(this,3)"><span class="emoji">😐</span><span>普通</span></button>
+      <button class="mood-btn" onclick="selectPostMood(this,4)"><span class="emoji">😴</span><span>眠い</span></button>
+      <button class="mood-btn" onclick="selectPostMood(this,5)"><span class="emoji">😟</span><span>落ち着かない</span></button>
+    </div>
+    <button class="save-btn" onclick="saveSession()">💾 記録を保存</button>
+    <button onclick="skipSave()" style="width:100%;padding:0.6rem;background:none;border:none;color:var(--ink-soft);font-size:0.82rem;cursor:pointer;margin-top:0.5rem;font-family:'Noto Sans JP',sans-serif">記録せずに閉じる</button>
+  </div>
+
+  <!-- Log -->
+  <div class="card">
+    <div class="card-title">📖 セッション記録</div>
+    <div class="session-log" id="session-log"><div class="empty-state">まだ記録がありません。</div></div>
+  </div>
+</div>
+
+<script>
+
+// Safe localStorage wrapper
+function safeSetItem(key, value) {
+  try { localStorage.setItem(key, value); } catch(e) { console.warn('Storage full:', e); }
+}
+function safeGetItem(key, fallback) {
+  try { return localStorage.getItem(key) || fallback; } catch(e) { return fallback; }
+}
+const moodLabels = {1:'穏やか',2:'すっきり',3:'普通',4:'眠い',5:'落ち着かない'};
+const modeGuides = {
+  breath: [
+    '目を閉じ、背筋をすっと伸ばしましょう。',
+    '鼻からゆっくり息を吸います。お腹が膨らむのを感じて。',
+    'そっと息を吐いてください。すべて吐き切ります。',
+    '呼吸のリズムに意識を向けます。雑念が来たら、そっと呼吸に戻して。',
+    '吸う…止める…吐く。このリズムをくり返します。',
+    '自然な呼吸のまま。コントロールしなくて大丈夫です。',
+    '雑念に気づいたら、批判せず「気づいた」と認めて、また呼吸へ。',
+  ],
+  body: [
+    '楽な姿勢で目を閉じてください。',
+    '足の先から注意を向けます。足の指の感覚を感じて。',
+    'ゆっくりと足首、ふくらはぎへ。緊張があればそっとゆるめて。',
+    '膝、太もも、腰へと注意を移していきます。',
+    'お腹の動き、胸の動きを感じてください。',
+    '肩の力を抜いてみましょう。首、頭皮へ。',
+    '全身をやさしく観察します。今、どこかに緊張が残っていますか？',
+  ],
+  observe: [
+    '目を閉じ、楽に座ります。',
+    '思考が空に浮かぶ雲のように流れていくのを観察します。',
+    '思考をつかまえずに、ただ「雲が来た」と眺めましょう。',
+    '感情が浮かんでも同じように。「怒りの雲」「不安の雲」と名前をつけて。',
+    '思考に引き込まれたら、また観察者の視点に戻ります。',
+    '今この瞬間、あなたは観察する側。思考はただの雲です。',
+    '何も変えなくていい。ただ、観ていましょう。',
+  ]
+};
+
+let selectedMode = 'breath';
+let totalSeconds = 3 * 60;
+let remaining = totalSeconds;
+let running = false;
+let interval = null;
+let guideInterval = null;
+let guideIndex = 0;
+let postMoodSelected = null;
+let sessionStartMode = null;
+let sessionStartDur = null;
+let records = JSON.parse(safeGetItem('mindful-records', '[]'));
+
+const CIRCUMFERENCE = 2 * Math.PI * 88;
+
+function selectMode(btn, mode) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedMode = mode;
+  if (!running) resetTimer();
+}
+
+function selectDuration(btn, mins) {
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  totalSeconds = mins * 60;
+  remaining = totalSeconds;
+  if (!running) { updateDisplay(); updateRing(); }
+}
+
+function toggleTimer() {
+  if (running) {
+    pauseTimer();
+  } else {
+    startTimer();
+  }
+}
+
+function startTimer() {
+  if (remaining === 0) resetTimer();
+  running = true;
+  sessionStartMode = selectedMode;
+  sessionStartDur = Math.round(totalSeconds / 60);
+  document.getElementById('start-btn').textContent = '⏸ 一時停止';
+  startBreathAnimation();
+  startGuide();
+  interval = setInterval(() => {
+    remaining--;
+    updateDisplay();
+    updateRing();
+    if (remaining <= 0) {
+      clearInterval(interval);
+      running = false;
+      document.getElementById('start-btn').textContent = '▶ 開始';
+      document.getElementById('timer-phase').textContent = '完了 🎉';
+      document.getElementById('guide-text').textContent = 'お疲れさまでした。少し静かに座ったまま、今の気分を感じてみてください。';
+      stopBreathAnimation();
+      clearInterval(guideInterval);
+      document.getElementById('post-session').classList.add('visible');
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  running = false;
+  clearInterval(interval);
+  clearInterval(guideInterval);
+  stopBreathAnimation();
+  document.getElementById('start-btn').textContent = '▶ 再開';
+  document.getElementById('timer-phase').textContent = '一時停止中';
+}
+
+function resetTimer() {
+  running = false;
+  clearInterval(interval);
+  clearInterval(guideInterval);
+  stopBreathAnimation();
+  remaining = totalSeconds;
+  updateDisplay();
+  updateRing();
+  document.getElementById('start-btn').textContent = '▶ 開始';
+  document.getElementById('timer-phase').textContent = '準備';
+  document.getElementById('guide-text').textContent = 'モードと時間を選んで「開始」を押してください。';
+  document.getElementById('post-session').classList.remove('visible');
+  guideIndex = 0;
+}
+
+function updateDisplay() {
+  const m = Math.floor(remaining / 60);
+  const s = remaining % 60;
+  document.getElementById('timer-display').textContent = `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function updateRing() {
+  const progress = remaining / totalSeconds;
+  const offset = CIRCUMFERENCE * (1 - progress);
+  document.getElementById('ring').style.strokeDashoffset = offset;
+}
+
+function startGuide() {
+  const guides = modeGuides[selectedMode];
+  guideIndex = 0;
+  document.getElementById('guide-text').textContent = guides[0];
+  guideInterval = setInterval(() => {
+    guideIndex = (guideIndex + 1) % guides.length;
+    document.getElementById('guide-text').textContent = guides[guideIndex];
+  }, Math.max(8000, totalSeconds * 1000 / guides.length));
+}
+
+// Breath animation — only active during breath mode
+const breathTimeouts = [];
+function startBreathAnimation() {
+  // Clear any existing timeouts
+  breathTimeouts.forEach(t => clearTimeout(t));
+  breathTimeouts.length = 0;
+
+  const circle = document.getElementById('breath-circle');
+  const phaseEl = document.getElementById('timer-phase');
+
+  // Only show breath circle for breath mode
+  circle.style.display = selectedMode === 'breath' ? 'block' : 'none';
+  if (selectedMode !== 'breath') {
+    phaseEl.textContent = '瞑想中…';
+    return;
+  }
+
+  function cycle() {
+    if (!running) return;
+    phaseEl.textContent = '吸う…';
+    circle.className = 'breath-circle expand';
+    const t1 = setTimeout(() => {
+      if (!running) return;
+      phaseEl.textContent = '止める…';
+      circle.className = 'breath-circle hold';
+      const t2 = setTimeout(() => {
+        if (!running) return;
+        phaseEl.textContent = '吐く…';
+        circle.className = 'breath-circle shrink';
+        const t3 = setTimeout(cycle, 4000);
+        breathTimeouts.push(t3);
+      }, 2000);
+      breathTimeouts.push(t2);
+    }, 4000);
+    breathTimeouts.push(t1);
+  }
+  cycle();
+}
+
+function stopBreathAnimation() {
+  breathTimeouts.forEach(t => clearTimeout(t));
+  breathTimeouts.length = 0;
+  const circle = document.getElementById('breath-circle');
+  circle.className = 'breath-circle';
+  circle.style.display = 'block';
+}
+
+function selectPostMood(btn, score) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  postMoodSelected = score;
+}
+
+function saveSession() {
+  const record = {
+    date: new Date().toLocaleDateString('ja-JP'),
+    time: new Date().toLocaleTimeString('ja-JP', {hour:'2-digit',minute:'2-digit'}),
+    mode: sessionStartMode || selectedMode,
+    duration: sessionStartDur || Math.round(totalSeconds/60),
+    mood: postMoodSelected,
+  };
+  records.unshift(record);
+  safeSetItem('mindful-records', JSON.stringify(records));
+  document.getElementById('post-session').classList.remove('visible');
+  // Reset mood selection for next session
+  postMoodSelected = null;
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  renderLog();
+  // Scroll to log
+  document.getElementById('session-log').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function skipSave() {
+  document.getElementById('post-session').classList.remove('visible');
+  postMoodSelected = null;
+}
+
+const modeNames = {breath:'呼吸瞑想', body:'ボディスキャン', observe:'観察瞑想'};
+const moodLabels = {1:'穏やか',2:'すっきり',3:'普通',4:'眠い',5:'落ち着かない'};
+function renderLog() {
+  const log = document.getElementById('session-log');
+  if (records.length === 0) { log.innerHTML = '<div class="empty-state">まだ記録がありません。</div>'; return; }
+  log.innerHTML = records.slice(0, 10).map(r => `
+    <div class="log-item">
+      <span class="log-date">📅 ${r.date} ${r.time}</span>
+      <span class="log-detail">${modeNames[r.mode] || r.mode} · ${r.duration}分${r.mood ? ' · ' + moodLabels[r.mood] : ''}</span>
+    </div>`).join('');
+}
+
+updateDisplay(); updateRing(); renderLog();
+</script>
+</body>
+</html>

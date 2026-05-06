@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>こころのノート — 強みの発見</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #8b6355; --accent-light: #e0cec8; --accent-dark: #5a3328;
+  --cream: #f5f0e8; --parchment: #ede6d6; --ink: #2c3a2e; --ink-soft: #4a5e4d;
+  --sage: #7a9e7e; --sage-dark: #4d7352; --white: #fdfaf5; --shadow: rgba(44,58,46,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans JP', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh;
+  background-image: radial-gradient(ellipse at 20% 20%, rgba(139,99,85,0.1) 0%, transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(122,158,126,0.08) 0%, transparent 60%); }
+header { background: var(--white); border-bottom: 1px solid rgba(139,99,85,0.25); padding: 1.2rem 2rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 2px 12px var(--shadow); position: sticky; top: 0; z-index: 100; }
+.logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+header h1 { font-family: 'Noto Serif JP', serif; font-size: 1.3rem; font-weight: 600; color: var(--ink); }
+header p { font-size: 0.75rem; color: var(--ink-soft); margin-top: 0.1rem; }
+.back-link { margin-left: auto; font-size: 0.8rem; color: var(--accent-dark); text-decoration: none; display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border: 1px solid rgba(139,99,85,0.3); border-radius: 20px; transition: all 0.2s; }
+.back-link:hover { background: var(--accent-light); }
+.container { max-width: 800px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+.section-header h2 { font-family: 'Noto Serif JP', serif; font-size: 1.6rem; font-weight: 600; color: var(--ink); margin-bottom: 0.4rem; }
+.section-header p { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.7; margin-bottom: 2rem; }
+.card { background: var(--white); border-radius: 16px; padding: 1.8rem; margin-bottom: 1.5rem; box-shadow: 0 2px 16px var(--shadow); border: 1px solid rgba(139,99,85,0.12); }
+.card-title { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.step-badge { background: var(--accent); color: white; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; }
+.tip-box { background: linear-gradient(135deg, rgba(139,99,85,0.08), rgba(122,158,126,0.05)); border: 1px solid rgba(139,99,85,0.25); border-radius: 12px; padding: 1.1rem 1.3rem; margin-bottom: 1.5rem; display: flex; gap: 0.8rem; }
+.tip-box p { font-size: 0.83rem; color: var(--ink-soft); line-height: 1.7; }
+label { display: block; font-size: 0.88rem; font-weight: 500; color: var(--ink); margin-bottom: 0.5rem; }
+textarea { width: 100%; padding: 0.85rem 1rem; border: 1.5px solid rgba(139,99,85,0.3); border-radius: 10px; font-family: 'Noto Sans JP', sans-serif; font-size: 0.9rem; color: var(--ink); background: var(--cream); resize: vertical; outline: none; transition: all 0.2s; min-height: 85px; }
+textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,99,85,0.15); background: var(--white); }
+.field-group { margin-bottom: 1.2rem; }
+
+/* VIA Strengths grid */
+.strengths-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.55rem; margin-top: 0.5rem; }
+.strength-chip { padding: 0.65rem 0.7rem; border: 1.5px solid var(--parchment); border-radius: 10px; background: var(--parchment); cursor: pointer; font-size: 0.78rem; color: var(--ink-soft); text-align: center; transition: all 0.2s; font-family: 'Noto Sans JP', sans-serif; display: flex; align-items: center; gap: 0.4rem; }
+.strength-chip:hover, .strength-chip.selected { border-color: var(--accent); background: var(--accent-light); color: var(--accent-dark); font-weight: 500; }
+.strength-chip .s-icon { font-size: 1rem; flex-shrink: 0; }
+
+/* Scale */
+.scale-row { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.5rem; }
+.scale-row input[type="range"] { flex: 1; -webkit-appearance: none; height: 6px; background: linear-gradient(to right, var(--accent-light), var(--accent)); border-radius: 3px; outline: none; }
+.scale-row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: 0 2px 6px rgba(139,99,85,0.4); }
+.scale-val { font-size: 1rem; font-weight: 700; color: var(--accent-dark); min-width: 2.5rem; text-align: center; }
+
+/* Success story */
+.story-box { background: linear-gradient(135deg, rgba(139,99,85,0.05), rgba(122,158,126,0.04)); border: 1px solid rgba(139,99,85,0.2); border-radius: 14px; padding: 1.4rem; }
+.story-box h4 { font-family: 'Noto Serif JP', serif; font-size: 0.9rem; color: var(--accent-dark); margin-bottom: 0.8rem; }
+
+/* Strengths display */
+.my-strengths { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+.strength-badge { padding: 0.4rem 0.9rem; background: var(--accent-light); border: 1px solid rgba(139,99,85,0.3); border-radius: 20px; font-size: 0.8rem; color: var(--accent-dark); font-weight: 500; }
+
+/* Action plan */
+.action-item { display: flex; gap: 0.6rem; margin-bottom: 0.6rem; align-items: flex-start; }
+.action-item input { flex: 1; padding: 0.65rem 0.9rem; border: 1.5px solid rgba(139,99,85,0.25); border-radius: 8px; font-family: 'Noto Sans JP', sans-serif; font-size: 0.85rem; color: var(--ink); background: var(--cream); outline: none; transition: all 0.2s; }
+.action-item input:focus { border-color: var(--accent); background: var(--white); }
+.rm-btn { background: none; border: 1px solid rgba(139,99,85,0.25); color: var(--accent); border-radius: 8px; padding: 0.5rem 0.7rem; font-size: 0.8rem; cursor: pointer; align-self: center; }
+
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: white; border: none; border-radius: 10px; padding: 0.9rem 2rem; font-family: 'Noto Sans JP', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(139,99,85,0.35); transition: all 0.2s; }
+.btn-primary:hover { transform: translateY(-1px); }
+.btn-secondary { background: var(--parchment); color: var(--ink-soft); border: 1.5px solid rgba(139,99,85,0.3); border-radius: 10px; padding: 0.8rem 1.5rem; font-family: 'Noto Sans JP', sans-serif; font-size: 0.88rem; cursor: pointer; }
+.btn-row { display: flex; gap: 0.8rem; margin-top: 1rem; flex-wrap: wrap; }
+.result-box { display: none; background: linear-gradient(135deg, rgba(139,99,85,0.08), rgba(122,158,126,0.05)); border: 1px solid rgba(139,99,85,0.25); border-radius: 12px; padding: 1.4rem; margin-top: 1.2rem; }
+.result-box.visible { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.result-box h4 { font-family: 'Noto Serif JP', serif; font-size: 0.95rem; color: var(--accent-dark); margin-bottom: 0.5rem; }
+.result-box p { font-size: 0.88rem; color: var(--ink); line-height: 1.8; }
+.history-item { background: var(--white); border-radius: 12px; padding: 1.2rem 1.5rem; margin-bottom: 0.8rem; border: 1px solid rgba(139,99,85,0.15); border-left: 4px solid var(--accent); }
+.history-meta { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+.history-date { font-size: 0.75rem; color: var(--ink-soft); }
+.history-item p { font-size: 0.84rem; color: var(--ink); line-height: 1.7; }
+.empty-state { text-align: center; padding: 2rem; color: var(--ink-soft); font-size: 0.88rem; }
+.add-btn { background: none; border: 1px dashed rgba(139,99,85,0.4); color: var(--accent); border-radius: 8px; padding: 0.45rem 0.9rem; font-size: 0.78rem; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: all 0.2s; margin-top: 0.3rem; }
+.add-btn:hover { background: var(--accent-light); }
+
+@media (max-width: 600px) {
+  .strengths-grid { grid-template-columns: repeat(2, 1fr); }
+  .action-item { flex-wrap: wrap; }
+  .action-item input { width: 100%; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-icon">🌳</div>
+  <div><h1>強みの発見 ＆ 活用</h1><p>こころのノート — レジリエンス強化</p></div>
+  <a href="index.html" class="back-link">← ホームへ</a>
+</header>
+<div class="container">
+  <div class="section-header">
+    <h2>強みの発見 ＆ 活用ツール</h2>
+    <p>ポジティブ心理学（VIA強み分類）に基づき、自分の「強み」を発見・活用する練習。逆境を乗り越える心の筋肉を育てます。</p>
+  </div>
+  <div class="tip-box"><span>🌳</span><p>レジリエンスは「折れない心」ではなく、「折れても回復する力」です。自分の強みを知ることが、その力の土台になります。</p></div>
+
+  <!-- Step 1: Strengths checklist -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">1</span> 自分の強みを選ぶ（VIA分類）</div>
+    <p style="font-size:0.83rem;color:var(--ink-soft);margin-bottom:0.8rem">「自分らしい」「使うと充実感がある」強みを選んでください（3〜7つ推奨）</p>
+    <div class="strengths-grid" id="strengths-grid">
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">✨</span>創造性</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🔍</span>好奇心</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🧠</span>批判的思考</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">📚</span>学ぶ喜び</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🗺️</span>大局的視野</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">💪</span>勇気</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🎯</span>粘り強さ</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🌱</span>誠実さ</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">⚡</span>熱意・活力</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">❤️</span>愛する力</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🤝</span>親切心</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🧩</span>社会的知性</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">👥</span>チームワーク</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">⚖️</span>公平さ</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🎖️</span>リーダーシップ</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🕊️</span>寛容さ</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🙏</span>謙虚さ</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🔐</span>慎重さ</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🌿</span>自己制御</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🌸</span>美の鑑賞</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🌟</span>感謝</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🌈</span>希望・楽観性</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">😄</span>ユーモア</div>
+      <div class="strength-chip" onclick="this.classList.toggle('selected')"><span class="s-icon">🙌</span>スピリチュアリティ</div>
+    </div>
+  </div>
+
+  <!-- Step 2: Story -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">2</span> 強みが活きた体験を書く</div>
+    <div class="story-box">
+      <h4>「強みを発揮できた瞬間」エピソード</h4>
+      <div class="field-group">
+        <label>どんな状況で、どんな強みを使いましたか？</label>
+        <textarea id="story-situation" placeholder="例）プロジェクトでミスが起きたとき、チームメンバーに声をかけて一緒に解決した（リーダーシップ、親切心）"></textarea>
+      </div>
+      <div class="field-group">
+        <label>そのときどんな感情がありましたか？</label>
+        <textarea id="story-feeling" placeholder="例）不安だったが、動けたことで充実感があった" style="min-height:65px"></textarea>
+      </div>
+      <div class="field-group">
+        <label>その強みを発揮できた度合い（0〜10）</label>
+        <div class="scale-row">
+          <span style="font-size:0.8rem;color:var(--ink-soft)">0</span>
+          <input type="range" id="story-score" min="0" max="10" value="7" oninput="document.getElementById('story-val').textContent=this.value">
+          <span style="font-size:0.8rem;color:var(--ink-soft)">10</span>
+          <div class="scale-val"><span id="story-val">7</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3: Action plan -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">3</span> 強みを活かす行動プラン</div>
+    <p style="font-size:0.83rem;color:var(--ink-soft);margin-bottom:0.8rem">選んだ強みを、今後の生活でどう活かしますか？</p>
+    <div id="action-list">
+      <div class="action-item"><input type="text" placeholder="例）毎朝、好奇心を持って一つ新しいことを調べる"><button class="rm-btn" onclick="rmAction(this)">×</button></div>
+      <div class="action-item"><input type="text" placeholder="例）週1回、誰かに感謝を伝える"><button class="rm-btn" onclick="rmAction(this)">×</button></div>
+    </div>
+    <button class="add-btn" onclick="addAction()">＋ 追加</button>
+    <div class="field-group" style="margin-top:1.2rem">
+      <label>逆境に直面したとき、この強みをどう使えそうか？</label>
+      <textarea id="resilience-plan" placeholder="例）職場でつらいことがあったとき、「親切心」を意識して誰かに声をかけてみる"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="saveResilience()">💾 保存する</button>
+      <button class="btn-secondary" onclick="clearResilience()">クリア</button>
+    </div>
+    <div class="result-box" id="result-box">
+      <h4>✅ 強みプロファイルを保存しました</h4>
+      <div class="my-strengths" id="result-strengths"></div>
+      <p id="result-text" style="margin-top:0.8rem"></p>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card">
+    <div class="card-title">📖 記録一覧</div>
+    <div id="history-list"><div class="empty-state">まだ記録がありません。</div></div>
+  </div>
+</div>
+<script>
+
+// Safe localStorage wrapper
+function safeSetItem(key, value) {
+  try { localStorage.setItem(key, value); } catch(e) { console.warn('Storage full:', e); }
+}
+function safeGetItem(key, fallback) {
+  try { return localStorage.getItem(key) || fallback; } catch(e) { return fallback; }
+}
+let records = JSON.parse(safeGetItem('resilience-records', '[]'));
+
+function addAction() {
+  const row = document.createElement('div');
+  row.className = 'action-item';
+  row.innerHTML = `<input type="text" placeholder="強みを活かす具体的な行動"><button class="rm-btn" onclick="rmAction(this)">×</button>`;
+  document.getElementById('action-list').appendChild(row);
+}
+
+function rmAction(btn) {
+  const items = document.querySelectorAll('.action-item');
+  if (items.length > 1) btn.closest('.action-item').remove();
+}
+
+function saveResilience() {
+  const strengths = Array.from(document.querySelectorAll('.strength-chip.selected')).map(c => c.textContent.trim().replace(/^.+\s/, ''));
+  if (strengths.length === 0) { showInlineError('強みを1つ以上選んでから保存してください。'); return; }
+  const actions = Array.from(document.querySelectorAll('.action-item input')).map(i => i.value.trim()).filter(Boolean);
+  const record = {
+    id: Date.now(), date: new Date().toLocaleDateString('ja-JP'),
+    time: new Date().toLocaleTimeString('ja-JP', {hour:'2-digit',minute:'2-digit'}),
+    strengths, situation: document.getElementById('story-situation').value.trim(),
+    feeling: document.getElementById('story-feeling').value.trim(),
+    score: document.getElementById('story-score').value,
+    actions, resiliencePlan: document.getElementById('resilience-plan').value.trim(),
+  };
+  records.unshift(record);
+  safeSetItem('resilience-records', JSON.stringify(records));
+  document.getElementById('result-strengths').innerHTML = record.strengths.map(s => `<span class="strength-badge">${s}</span>`).join('');
+  document.getElementById('result-text').textContent = `${record.strengths.length}つの強みを記録しました。行動プラン${record.actions.length}件。`;
+  document.getElementById('result-box').classList.add('visible');
+  setTimeout(() => document.getElementById('result-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  renderHistory();
+}
+
+function clearResilience() {
+  document.querySelectorAll('.strength-chip').forEach(c => c.classList.remove('selected'));
+  ['story-situation','story-feeling','resilience-plan'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('story-score').value = 7; document.getElementById('story-val').textContent = 7;
+  document.getElementById('result-box').classList.remove('visible');
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (records.length === 0) { list.innerHTML = '<div class="empty-state">まだ記録がありません。</div>'; return; }
+  list.innerHTML = records.slice(0, 6).map(r => `
+    <div class="history-item">
+      <div class="history-meta">
+        <span class="history-date">📅 ${r.date} ${r.time}</span>
+      </div>
+      <div class="my-strengths" style="margin-bottom:0.5rem">${r.strengths.map(s=>`<span class="strength-badge">${s}</span>`).join('')}</div>
+      ${r.situation ? `<p><strong>体験：</strong>${r.situation}</p>` : ''}
+      ${r.resiliencePlan ? `<p><strong>活用プラン：</strong>${r.resiliencePlan}</p>` : ''}
+    </div>`).join('');
+}
+renderHistory();
+
+function showInlineError(msg) {
+  // Remove any existing error
+  const old = document.getElementById('_inline_err');
+  if (old) old.remove();
+  const el = document.createElement('p');
+  el.id = '_inline_err';
+  el.style.cssText = 'color:#c04040;font-size:0.83rem;margin-top:0.8rem;padding:0.6rem 1rem;background:rgba(192,64,64,0.08);border-radius:10px;border:1px solid rgba(192,64,64,0.2);';
+  el.textContent = '⚠ ' + msg;
+  // Insert after the first .btn-row or .btn-primary
+  const anchor = document.querySelector('.btn-row') || document.querySelector('.btn-primary');
+  if (anchor) anchor.parentNode.insertBefore(el, anchor.nextSibling);
+  else document.querySelector('.container').appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+</script>
+</body>
+</html>

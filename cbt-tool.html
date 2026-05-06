@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>こころのノート — CBTサポートツール</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #7a9e7e;
+    --sage-light: #a8c5ac;
+    --sage-dark: #4d7352;
+    --cream: #f5f0e8;
+    --parchment: #ede6d6;
+    --ink: #2c3a2e;
+    --ink-soft: #4a5e4d;
+    --rust: #b5673d;
+    --rust-light: #e8c4b0;
+    --sky: #6a9ab0;
+    --sky-light: #c5dce8;
+    --white: #fdfaf5;
+    --shadow: rgba(44,58,46,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 20%, rgba(122,158,126,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(106,154,176,0.10) 0%, transparent 60%);
+  }
+
+  /* Header */
+  header {
+    background: var(--white);
+    border-bottom: 1px solid rgba(122,158,126,0.25);
+    padding: 1.2rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 2px 12px var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+
+  header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.05em;
+  }
+
+  header p {
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    margin-top: 0.1rem;
+  }
+
+  /* Navigation tabs */
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+    background: var(--white);
+    border-bottom: 1px solid rgba(122,158,126,0.2);
+    padding: 0 2rem;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    padding: 1rem 1.8rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    border-bottom: 3px solid transparent;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tab-btn:hover { color: var(--sage-dark); }
+  .tab-btn.active {
+    color: var(--sage-dark);
+    border-bottom-color: var(--sage);
+    font-weight: 600;
+  }
+
+  /* Main content */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Section header */
+  .section-header {
+    margin-bottom: 2rem;
+  }
+
+  .section-header h2 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+
+  .section-header p {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 1.8rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 16px var(--shadow);
+    border: 1px solid rgba(122,158,126,0.15);
+  }
+
+  .card-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sage-dark);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .step-badge {
+    background: var(--sage);
+    color: white;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Form elements */
+  label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  textarea, input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1.5px solid rgba(122,158,126,0.3);
+    border-radius: 10px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--cream);
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  textarea:focus, input:focus {
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(122,158,126,0.15);
+    background: var(--white);
+  }
+
+  textarea { min-height: 90px; }
+
+  .field-group {
+    margin-bottom: 1.2rem;
+  }
+
+  /* Emotion scale */
+  .emotion-scale {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+  }
+
+  .emotion-btn {
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--parchment);
+    border-radius: 20px;
+    background: var(--parchment);
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    transition: all 0.2s;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  .emotion-btn:hover, .emotion-btn.selected {
+    border-color: var(--sage);
+    background: rgba(122,158,126,0.15);
+    color: var(--sage-dark);
+    font-weight: 500;
+  }
+
+  /* Intensity slider */
+  .intensity-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 6px;
+    background: linear-gradient(to right, var(--sage-light), var(--sage-dark));
+    border-radius: 3px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--sage-dark);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(77,115,82,0.4);
+  }
+
+  .intensity-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--sage-dark);
+    min-width: 3rem;
+    text-align: center;
+  }
+
+  /* Distortion chips */
+  .distortion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+  }
+
+  .distortion-chip-wrapper {
+    display: flex;
+    align-items: stretch;
+    border: 1.5px solid var(--parchment);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    background: var(--parchment);
+  }
+
+  .distortion-chip-wrapper:hover { border-color: var(--rust-light); }
+  .distortion-chip-wrapper.selected {
+    border-color: var(--rust);
+    background: rgba(181,103,61,0.12);
+  }
+
+  .distortion-chip {
+    flex: 1;
+    padding: 0.6rem 0.7rem;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    transition: all 0.2s;
+    text-align: left;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  .distortion-chip-wrapper.selected .distortion-chip {
+    color: var(--rust);
+    font-weight: 500;
+  }
+
+  .distortion-help {
+    background: transparent;
+    border: none;
+    border-left: 1px solid rgba(181,103,61,0.2);
+    padding: 0 0.55rem;
+    cursor: pointer;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+    min-width: 28px;
+  }
+
+  .distortion-help:hover {
+    background: rgba(181,103,61,0.15);
+    color: var(--rust);
+  }
+
+  /* Distortion modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(44,58,46,0.45);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+
+  .modal-box {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 2rem;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 8px 40px rgba(44,58,46,0.25);
+    position: relative;
+  }
+
+  .modal-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rust);
+    background: rgba(181,103,61,0.1);
+    padding: 0.25rem 0.7rem;
+    border-radius: 8px;
+    margin-bottom: 0.7rem;
+  }
+
+  .modal-box h3 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.15rem;
+    color: var(--ink);
+    margin-bottom: 0.7rem;
+  }
+
+  .modal-box p {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    line-height: 1.8;
+    margin-bottom: 0.9rem;
+  }
+
+  .modal-example {
+    background: var(--parchment);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-size: 0.82rem;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  .modal-example strong {
+    font-size: 0.75rem;
+    color: var(--sage-dark);
+    display: block;
+    margin-bottom: 0.3rem;
+    letter-spacing: 0.05em;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: var(--parchment);
+    border: none;
+    border-radius: 50%;
+    width: 32px; height: 32px;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--ink-soft);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .modal-close:hover { background: var(--cream); }
+
+  /* Emotion rows (per-emotion with slider) */
+  .emotion-rows { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.5rem; }
+
+  .emotion-row-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: var(--parchment);
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+    flex-wrap: wrap;
+  }
+
+  .emotion-name-select {
+    min-width: 120px;
+    padding: 0.45rem 0.7rem;
+    border: 1.5px solid rgba(122,158,126,0.3);
+    border-radius: 8px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: var(--white);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .emotion-name-select:focus { border-color: var(--sage); }
+
+  .emotion-slider-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 140px;
+  }
+
+  .emotion-slider-wrap input[type="range"] { flex: 1; }
+
+  .emotion-score-badge {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--sage-dark);
+    min-width: 2rem;
+    text-align: center;
+  }
+
+  .emotion-row-label {
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+  }
+
+  /* Button */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 0.9rem 2rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(77,115,82,0.3);
+    letter-spacing: 0.03em;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(77,115,82,0.4);
+  }
+
+  .btn-secondary {
+    background: var(--parchment);
+    color: var(--ink-soft);
+    border: 1.5px solid rgba(122,158,126,0.3);
+    border-radius: 10px;
+    padding: 0.8rem 1.5rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { background: var(--cream); border-color: var(--sage); }
+
+  .btn-row {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  /* Result box */
+  .result-box {
+    background: linear-gradient(135deg, rgba(122,158,126,0.08), rgba(106,154,176,0.08));
+    border: 1px solid rgba(122,158,126,0.25);
+    border-radius: 12px;
+    padding: 1.4rem;
+    margin-top: 1.2rem;
+    display: none;
+  }
+
+  .result-box.visible { display: block; animation: fadeIn 0.4s ease; }
+
+  .result-box h4 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.95rem;
+    color: var(--sage-dark);
+    margin-bottom: 0.7rem;
+  }
+
+  .result-box p {
+    font-size: 0.88rem;
+    color: var(--ink);
+    line-height: 1.8;
+  }
+
+  /* Activity cards */
+  .activity-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .activity-grid { grid-template-columns: 1fr; }
+  }
+
+  .activity-card {
+    background: var(--white);
+    border: 1.5px solid rgba(122,158,126,0.2);
+    border-radius: 14px;
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .activity-card:hover {
+    border-color: var(--sky);
+    box-shadow: 0 4px 16px rgba(106,154,176,0.2);
+    transform: translateY(-2px);
+  }
+
+  .activity-card.selected {
+    border-color: var(--sky);
+    background: rgba(106,154,176,0.08);
+  }
+
+  .activity-icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+
+  .activity-card h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+
+  .activity-card p {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  /* Schedule builder */
+  .schedule-row {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    margin-bottom: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .schedule-row input[type="text"] {
+    flex: 2;
+    min-width: 150px;
+  }
+
+  .schedule-row input[type="time"],
+  .schedule-row select {
+    flex: 1;
+    min-width: 100px;
+    padding: 0.85rem 0.8rem;
+    border: 1.5px solid rgba(122,158,126,0.3);
+    border-radius: 10px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.88rem;
+    color: var(--ink);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .schedule-row input:focus, .schedule-row select:focus {
+    border-color: var(--sage);
+    background: var(--white);
+  }
+
+  .remove-btn {
+    background: none;
+    border: 1.5px solid rgba(181,103,61,0.3);
+    color: var(--rust);
+    border-radius: 8px;
+    padding: 0.5rem 0.8rem;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+    white-space: nowrap;
+    align-self: center;
+  }
+
+  .remove-btn:hover { background: rgba(181,103,61,0.1); }
+
+  /* Schedule display */
+  .schedule-list { margin-top: 1rem; }
+
+  .schedule-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    background: var(--parchment);
+    border-radius: 10px;
+    margin-bottom: 0.6rem;
+    border-left: 4px solid var(--sky);
+    font-size: 0.88rem;
+  }
+
+  .schedule-item .time {
+    font-weight: 600;
+    color: var(--sky);
+    min-width: 55px;
+  }
+
+  .schedule-item .category {
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    padding: 0.2rem 0.6rem;
+    background: rgba(106,154,176,0.15);
+    border-radius: 12px;
+  }
+
+  /* Mood tracker */
+  .mood-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 0.5rem;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+  }
+
+  .mood-face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    padding: 0.8rem;
+    border-radius: 12px;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+    min-width: 64px;
+  }
+
+  .mood-face:hover, .mood-face.selected {
+    background: rgba(122,158,126,0.1);
+    border-color: var(--sage);
+  }
+
+  .mood-face .emoji { font-size: 2rem; }
+
+  .mood-face span {
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  /* History list */
+  .history-list { margin-top: 0.5rem; }
+
+  .history-item {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 0.8rem;
+    border: 1px solid rgba(122,158,126,0.15);
+    border-left: 4px solid var(--sage);
+    box-shadow: 0 1px 8px var(--shadow);
+  }
+
+  .history-item.ba { border-left-color: var(--sky); }
+
+  .history-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+
+  .history-date {
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .history-tag {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .tag-cr { background: rgba(122,158,126,0.15); color: var(--sage-dark); }
+  .tag-ba { background: rgba(106,154,176,0.15); color: var(--sky); }
+
+  .history-item p {
+    font-size: 0.85rem;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  .history-item strong {
+    color: var(--sage-dark);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+
+  /* Tips */
+  .tip-box {
+    background: linear-gradient(135deg, rgba(106,154,176,0.08), rgba(122,158,126,0.06));
+    border: 1px solid rgba(106,154,176,0.25);
+    border-radius: 12px;
+    padding: 1.1rem 1.3rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+  }
+
+  .tip-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+  .tip-box p {
+    font-size: 0.83rem;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+
+  /* Thought records list */
+  .thought-display {
+    background: var(--parchment);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.8rem;
+    font-size: 0.85rem;
+    color: var(--ink);
+    line-height: 1.7;
+    border-left: 4px solid var(--rust);
+  }
+
+  /* Progress hint */
+  .progress-hint {
+    font-size: 0.78rem;
+    color: var(--sage-dark);
+    text-align: right;
+    margin-top: 0.3rem;
+  }
+
+  hr { border: none; border-top: 1px solid rgba(122,158,126,0.2); margin: 1.5rem 0; }
+
+  .badge-row {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-top: 0.6rem;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 12px;
+    background: rgba(181,103,61,0.12);
+    color: var(--rust);
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">🌿</div>
+  <div>
+    <h1>こころのノート</h1>
+    <p>認知行動療法サポートツール</p>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('cr')">🧠 認知再構成</button>
+  <button class="tab-btn" onclick="switchTab('ba')">🌱 行動活性化</button>
+  <button class="tab-btn" onclick="switchTab('history')">📖 記録一覧</button>
+</div>
+
+<!-- ===== 認知再構成 ===== -->
+<div class="container">
+<div id="section-cr" class="section active">
+  <div class="section-header">
+    <h2>認知再構成</h2>
+    <p>ネガティブな思考パターンに気づき、より現実的・バランスのとれた見方を探します。</p>
+  </div>
+
+  <div class="tip-box">
+    <span class="tip-icon">💡</span>
+    <p>感情を引き起こした出来事や考えを書き出すことで、思考のクセに気づきやすくなります。正解はありません。思ったことをそのまま書いてみましょう。</p>
+  </div>
+
+  <!-- Step 1: 状況 -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">1</span> 状況・出来事</div>
+    <div class="field-group">
+      <label>何があったか、どんな状況だったか？</label>
+      <textarea id="cr-situation" placeholder="例）会議で発言しようとしたら、上司に話をさえぎられた"></textarea>
+    </div>
+  </div>
+
+  <!-- Step 2: 感情 -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">2</span> 感じた気持ち</div>
+    <p style="font-size:0.83rem; color:var(--ink-soft); margin-bottom:0.9rem; line-height:1.6;">感情を選んで、それぞれの強さを 0〜10 で記録してください。</p>
+    <div class="emotion-rows" id="emotion-rows">
+      <div class="emotion-row-item">
+        <select class="emotion-name-select">
+          <option value="">感情を選ぶ</option>
+          <option>不安</option><option>悲しみ</option><option>怒り</option>
+          <option>落ち込み</option><option>恥ずかしさ</option><option>罪悪感</option>
+          <option>恐怖</option><option>傷つき</option><option>孤独感</option><option>絶望感</option>
+        </select>
+        <div class="emotion-slider-wrap">
+          <span class="emotion-row-label">0</span>
+          <input type="range" min="0" max="10" value="5" oninput="this.nextElementSibling.nextElementSibling.textContent=this.value">
+          <span class="emotion-row-label">10</span>
+          <span class="emotion-score-badge">5</span>
+        </div>
+      </div>
+      <div class="emotion-row-item">
+        <select class="emotion-name-select">
+          <option value="">感情を選ぶ</option>
+          <option>不安</option><option>悲しみ</option><option>怒り</option>
+          <option>落ち込み</option><option>恥ずかしさ</option><option>罪悪感</option>
+          <option>恐怖</option><option>傷つき</option><option>孤独感</option><option>絶望感</option>
+        </select>
+        <div class="emotion-slider-wrap">
+          <span class="emotion-row-label">0</span>
+          <input type="range" min="0" max="10" value="5" oninput="this.nextElementSibling.nextElementSibling.textContent=this.value">
+          <span class="emotion-row-label">10</span>
+          <span class="emotion-score-badge">5</span>
+        </div>
+      </div>
+      <div class="emotion-row-item">
+        <select class="emotion-name-select">
+          <option value="">感情を選ぶ</option>
+          <option>不安</option><option>悲しみ</option><option>怒り</option>
+          <option>落ち込み</option><option>恥ずかしさ</option><option>罪悪感</option>
+          <option>恐怖</option><option>傷つき</option><option>孤独感</option><option>絶望感</option>
+        </select>
+        <div class="emotion-slider-wrap">
+          <span class="emotion-row-label">0</span>
+          <input type="range" min="0" max="10" value="5" oninput="this.nextElementSibling.nextElementSibling.textContent=this.value">
+          <span class="emotion-row-label">10</span>
+          <span class="emotion-score-badge">5</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3: 自動思考 -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">3</span> 自動思考（頭に浮かんだこと）</div>
+    <div class="field-group">
+      <label>そのとき頭に浮かんだ考えは？（「〜だ」「〜に違いない」など）</label>
+      <textarea id="cr-thought" placeholder="例）私の意見はどうせ価値がない。上司は私のことを馬鹿にしている。"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>当てはまる認知の歪みを選んでください（ヒント）</label>
+      <div class="distortion-grid" id="distortion-chips">
+        <div class="distortion-chip-wrapper">
+          <button class="distortion-chip" onclick="toggleDistortion(this.parentElement)">全か無か思考</button>
+          <button class="distortion-help" onclick="showDistortionModal('全か無か思考')">？</button>
+        </div>
+        <div class="distortion-chip-wrapper">
+          <button class="distortion-chip" onclick="toggleDistortion(this.parentElement)">過度の一般化</button>
+          <button class="distortion-help" onclick="showDistortionModal('過度の一般化')">？</button>
+        </div>
+        <div class="distortion-chip-wrapper">
+          <button class="distortion-chip" onclick="toggleDistortion(this.parentElement)">マイナス化思考</button>
+          <button class="distortion-help" onclick="showDistortionModal('マイナス化思考')">？</button>
+        </div>
+        <div class="distortion-chip-wrapper">
+          <button class="distortion-chip" onclick="toggleDistortion(this.parentElement)">読心術</button>
+          <button class="distortion-help" onclick="showDistortionModal('読心術')">？</button>
+        </div>
+        <div class="distortion-chip-wrapper">
+          <button class="distortion-chip" onclick="toggleDistortion(this.parentElement)">先読みの誤り</button>
+          <button class="distortion-help" onclick="showDistortionModal('先読みの誤り')">？</button>
+        </div>
+        <div class="distortion-chip-wrapper">
+          <button class="distortion-chip" onclick="toggleDistortion(this.parentElement)">拡大解釈／縮小解釈</button>
+          <button class="distortion-help" onclick="showDistortionModal('拡大解釈／縮小解釈')">？</button>
+        </div>
+        <div class="distortion-chip-wrapper">
+          <button class="distortion-chip" onclick="toggleDistortion(this.parentElement)">感情的決めつけ</button>
+          <button class="distortion-help" onclick="showDistortionModal('感情的決めつけ')">？</button>
+        </div>
+        <div class="distortion-chip-wrapper">
+          <button class="distortion-chip" onclick="toggleDistortion(this.parentElement)">〜すべき思考</button>
+          <button class="distortion-help" onclick="showDistortionModal('〜すべき思考')">？</button>
+        </div>
+        <div class="distortion-chip-wrapper">
+          <button class="distortion-chip" onclick="toggleDistortion(this.parentElement)">レッテル貼り</button>
+          <button class="distortion-help" onclick="showDistortionModal('レッテル貼り')">？</button>
+        </div>
+        <div class="distortion-chip-wrapper">
+          <button class="distortion-chip" onclick="toggleDistortion(this.parentElement)">自分への関連付け</button>
+          <button class="distortion-help" onclick="showDistortionModal('自分への関連付け')">？</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4: 根拠の検討 -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">4</span> 根拠を確かめる</div>
+    <div class="field-group">
+      <label>その考えを支持する事実は？（ある場合）</label>
+      <textarea id="cr-evidence-for" placeholder="例）さえぎられたのは事実。過去にも似たことがあった。"></textarea>
+    </div>
+    <div class="field-group">
+      <label>その考えに反する事実は？</label>
+      <textarea id="cr-evidence-against" placeholder="例）他の場面では意見を聞いてもらえた。上司は普段は話を聞いてくれる。"></textarea>
+    </div>
+  </div>
+
+  <!-- Step 5: 代替思考 -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">5</span> バランスのとれた考え方</div>
+    <div class="field-group">
+      <label>もっとバランスのとれた・現実的な見方は？</label>
+      <textarea id="cr-alternative" placeholder="例）今回さえぎられたのは、上司が急いでいただけかもしれない。私の意見が無価値なわけではない。"></textarea>
+    </div>
+    <div class="field-group">
+      <label>書き直した後の各感情の強さ（0〜10）</label>
+      <div class="emotion-rows" id="emotion-rows-after">
+        <div class="emotion-row-item">
+          <select class="emotion-name-select" id="after-emotion-1">
+            <option value="">感情を選ぶ</option>
+            <option>不安</option><option>悲しみ</option><option>怒り</option>
+            <option>落ち込み</option><option>恥ずかしさ</option><option>罪悪感</option>
+            <option>恐怖</option><option>傷つき</option><option>孤独感</option><option>絶望感</option>
+          </select>
+          <div class="emotion-slider-wrap">
+            <span class="emotion-row-label">0</span>
+            <input type="range" min="0" max="10" value="3" oninput="this.nextElementSibling.nextElementSibling.textContent=this.value">
+            <span class="emotion-row-label">10</span>
+            <span class="emotion-score-badge">3</span>
+          </div>
+        </div>
+        <div class="emotion-row-item">
+          <select class="emotion-name-select" id="after-emotion-2">
+            <option value="">感情を選ぶ</option>
+            <option>不安</option><option>悲しみ</option><option>怒り</option>
+            <option>落ち込み</option><option>恥ずかしさ</option><option>罪悪感</option>
+            <option>恐怖</option><option>傷つき</option><option>孤独感</option><option>絶望感</option>
+          </select>
+          <div class="emotion-slider-wrap">
+            <span class="emotion-row-label">0</span>
+            <input type="range" min="0" max="10" value="3" oninput="this.nextElementSibling.nextElementSibling.textContent=this.value">
+            <span class="emotion-row-label">10</span>
+            <span class="emotion-score-badge">3</span>
+          </div>
+        </div>
+        <div class="emotion-row-item">
+          <select class="emotion-name-select" id="after-emotion-3">
+            <option value="">感情を選ぶ</option>
+            <option>不安</option><option>悲しみ</option><option>怒り</option>
+            <option>落ち込み</option><option>恥ずかしさ</option><option>罪悪感</option>
+            <option>恐怖</option><option>傷つき</option><option>孤独感</option><option>絶望感</option>
+          </select>
+          <div class="emotion-slider-wrap">
+            <span class="emotion-row-label">0</span>
+            <input type="range" min="0" max="10" value="3" oninput="this.nextElementSibling.nextElementSibling.textContent=this.value">
+            <span class="emotion-row-label">10</span>
+            <span class="emotion-score-badge">3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="saveCR()">💾 記録を保存する</button>
+      <button class="btn-secondary" onclick="clearCR()">クリア</button>
+    </div>
+
+    <div class="result-box" id="cr-result">
+      <h4>✅ 記録を保存しました</h4>
+      <p id="cr-result-text"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 行動活性化 ===== -->
+<div id="section-ba" class="section">
+  <div class="section-header">
+    <h2>行動活性化</h2>
+    <p>気分が落ち込んでいるとき、小さな行動から始めることで、活力と喜びを取り戻します。</p>
+  </div>
+
+  <div class="tip-box">
+    <span class="tip-icon">🌱</span>
+    <p>気分がよくなってから行動するのではなく、行動することで気分が変わっていきます。まず小さな一歩から始めましょう。</p>
+  </div>
+
+  <!-- 気分チェック -->
+  <div class="card">
+    <div class="card-title">📊 今日の気分チェック</div>
+    <p style="font-size:0.85rem; color:var(--ink-soft); margin-bottom:0.8rem;">今の気分に近いものを選んでください</p>
+    <div class="mood-row" id="mood-row">
+      <div class="mood-face" onclick="selectMood(this, 1)">
+        <span class="emoji">😞</span><span>とても<br>つらい</span>
+      </div>
+      <div class="mood-face" onclick="selectMood(this, 2)">
+        <span class="emoji">😕</span><span>落ち<br>込み気味</span>
+      </div>
+      <div class="mood-face" onclick="selectMood(this, 3)">
+        <span class="emoji">😐</span><span>普通</span>
+      </div>
+      <div class="mood-face" onclick="selectMood(this, 4)">
+        <span class="emoji">🙂</span><span>まあまあ<br>よい</span>
+      </div>
+      <div class="mood-face" onclick="selectMood(this, 5)">
+        <span class="emoji">😊</span><span>とても<br>よい</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 活動カテゴリ -->
+  <div class="card">
+    <div class="card-title">🎯 活動カテゴリを選ぶ</div>
+    <div class="activity-grid">
+      <div class="activity-card" onclick="selectCategory(this, '身体活動')">
+        <div class="activity-icon">🚶</div>
+        <h3>身体活動</h3>
+        <p>散歩・ストレッチ・軽い運動など</p>
+      </div>
+      <div class="activity-card" onclick="selectCategory(this, '社会的交流')">
+        <div class="activity-icon">👥</div>
+        <h3>社会的交流</h3>
+        <p>友人に連絡・家族と話す・外出など</p>
+      </div>
+      <div class="activity-card" onclick="selectCategory(this, '楽しみ・趣味')">
+        <div class="activity-icon">🎨</div>
+        <h3>楽しみ・趣味</h3>
+        <p>好きなことをする・創作・読書など</p>
+      </div>
+      <div class="activity-card" onclick="selectCategory(this, '達成感')">
+        <div class="activity-icon">✅</div>
+        <h3>達成感</h3>
+        <p>片付け・料理・小さなタスクなど</p>
+      </div>
+      <div class="activity-card" onclick="selectCategory(this, 'セルフケア')">
+        <div class="activity-icon">🛁</div>
+        <h3>セルフケア</h3>
+        <p>入浴・食事・睡眠・休養など</p>
+      </div>
+      <div class="activity-card" onclick="selectCategory(this, 'マインドフルネス')">
+        <div class="activity-icon">🧘</div>
+        <h3>マインドフルネス</h3>
+        <p>深呼吸・瞑想・自然を感じるなど</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- スケジューラー -->
+  <div class="card">
+    <div class="card-title">📅 活動を計画する</div>
+    <p style="font-size:0.85rem; color:var(--ink-soft); margin-bottom:1rem;">具体的に「いつ、何をするか」を決めると実行しやすくなります。</p>
+
+    <div id="activity-rows">
+      <div class="schedule-row">
+        <input type="text" placeholder="活動内容（例：近所を15分散歩）">
+        <input type="time" value="09:00">
+        <select>
+          <option>月曜</option><option>火曜</option><option>水曜</option>
+          <option>木曜</option><option>金曜</option><option>土曜</option><option>日曜</option>
+          <option>毎日</option>
+        </select>
+        <button class="remove-btn" onclick="removeRow(this)">削除</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:1rem;">
+      <button class="btn-secondary" onclick="addRow()">＋ 活動を追加</button>
+    </div>
+
+    <div class="field-group">
+      <label>この計画で期待していること・感じること</label>
+      <textarea id="ba-expectation" placeholder="例）少しでも気分転換になればいい。やり切れたら自信になりそう。"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="saveBA()">💾 計画を保存する</button>
+      <button class="btn-secondary" onclick="clearBA()">クリア</button>
+    </div>
+
+    <div class="result-box" id="ba-result">
+      <h4>✅ 計画を保存しました</h4>
+      <div class="schedule-list" id="ba-schedule-display"></div>
+    </div>
+  </div>
+
+  <!-- 振り返り -->
+  <div class="card">
+    <div class="card-title">🔍 活動後の振り返り</div>
+    <div class="field-group">
+      <label>実際に何をしましたか？</label>
+      <textarea id="ba-done" placeholder="例）10分だけど散歩に行けた"></textarea>
+    </div>
+    <div class="field-group">
+      <label>やり遂げた後の達成感（0〜10）</label>
+      <div class="intensity-row">
+        <input type="range" id="ba-mastery" min="0" max="10" value="5" oninput="updateIntensity('ba-mastery','ba-mastery-val')">
+        <div class="intensity-value"><span id="ba-mastery-val">5</span></div>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>活動後の喜び・楽しさ（0〜10）</label>
+      <div class="intensity-row">
+        <input type="range" id="ba-pleasure" min="0" max="10" value="5" oninput="updateIntensity('ba-pleasure','ba-pleasure-val')">
+        <div class="intensity-value"><span id="ba-pleasure-val">5</span></div>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>気づいたこと・次回への一言</label>
+      <textarea id="ba-reflection" placeholder="例）思ったより清々しかった。明日も続けてみたい。"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="saveReflection()">💾 振り返りを保存</button>
+    </div>
+    <div class="result-box" id="ba-reflection-result">
+      <h4>✅ 振り返りを保存しました</h4>
+      <p id="ba-reflection-text"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 記録一覧 ===== -->
+<div id="section-history" class="section">
+  <div class="section-header">
+    <h2>記録一覧</h2>
+    <p>これまでの認知再構成・行動活性化の記録を振り返りましょう。</p>
+  </div>
+
+  <div class="btn-row" style="margin-bottom:1.5rem;">
+    <button class="btn-secondary" onclick="filterHistory('all')" id="filter-all" style="border-color:var(--sage); color:var(--sage-dark);">すべて</button>
+    <button class="btn-secondary" onclick="filterHistory('cr')" id="filter-cr">認知再構成</button>
+    <button class="btn-secondary" onclick="filterHistory('ba')" id="filter-ba">行動活性化</button>
+    <button class="btn-secondary" onclick="clearHistory()" style="color:var(--rust); border-color:var(--rust);">🗑 全削除</button>
+  </div>
+
+  <div class="history-list" id="history-list">
+    <div class="empty-state">
+      <span class="icon">📝</span>
+      まだ記録がありません。<br>認知再構成か行動活性化のタブから始めてみましょう。
+    </div>
+  </div>
+</div>
+<!-- Distortion Modal -->
+<div class="modal-overlay" id="distortion-modal" onclick="closeDistortionModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('distortion-modal').classList.remove('open')">✕</button>
+    <div class="modal-tag">認知の歪み</div>
+    <h3 id="modal-title"></h3>
+    <p id="modal-desc"></p>
+    <div class="modal-example">
+      <strong>例）</strong>
+      <span id="modal-example"></span>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+  // --- State ---
+  let selectedDistortions = [];
+  let selectedCategory = '';
+  let selectedMoodScore = null;
+  let currentFilter = 'all';
+  let records = JSON.parse(localStorage.getItem('cbt-records') || '[]');
+
+  // --- Tab switching ---
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn')[['cr','ba','history'].indexOf(tab)].classList.add('active');
+    document.getElementById('section-' + tab).classList.add('active');
+    if (tab === 'history') renderHistory();
+  }
+
+  // --- Intensity sliders ---
+  function updateIntensity(sliderId, valueId) {
+    document.getElementById(valueId).textContent = document.getElementById(sliderId).value;
+  }
+
+  // --- Distortion toggles ---
+  function toggleDistortion(wrapper) {
+    wrapper.classList.toggle('selected');
+    const label = wrapper.querySelector('.distortion-chip').textContent.trim();
+    const idx = selectedDistortions.indexOf(label);
+    if (idx >= 0) selectedDistortions.splice(idx, 1);
+    else selectedDistortions.push(label);
+  }
+
+  // --- Distortion modal data ---
+  const distortionData = {
+    '全か無か思考': {
+      desc: '物事を「完全な成功」か「完全な失敗」の二択で捉える思考パターン。グレーゾーンや中間の状態を認識できず、少しでも完璧でないと「全部ダメだ」と感じてしまいます。',
+      example: '「このプレゼンで一か所でも詰まったら、全部台無しだ」'
+    },
+    '過度の一般化': {
+      desc: '一つの否定的な出来事から、すべての物事が同様だという広範な結論を引き出す思考パターン。「いつも」「絶対に」「誰も」などの言葉が頻出します。',
+      example: '「また失敗した。自分はいつもこうだ。何をやってもうまくいかない」'
+    },
+    'マイナス化思考': {
+      desc: 'ポジティブな出来事を無価値なものとして退け、ネガティブな側面だけに注目する思考パターン。よいことがあっても「たまたまだ」「例外だ」と打ち消してしまいます。',
+      example: '「褒めてもらったけど、どうせお世辞だろう」'
+    },
+    '読心術': {
+      desc: '根拠なく他者の考えや意図を決めつける思考パターン。相手が実際に何を考えているか確かめないまま、否定的な内容を「きっとこう思っている」と推測してしまいます。',
+      example: '「あの人が私を見なかったのは、絶対に嫌われているからだ」'
+    },
+    '先読みの誤り': {
+      desc: '根拠なく未来を悲観的に予測し、それが確実に起こると思い込む思考パターン。まだ起きていないことに対して「どうせうまくいかない」と決めつけます。',
+      example: '「明日の面接はどうせ落ちる。何も上手くいかないに決まっている」'
+    },
+    '拡大解釈／縮小解釈': {
+      desc: '自分の失敗や欠点を必要以上に大きく見せ（拡大）、逆に自分の長所や成功を実際よりも小さく見積もる（縮小）思考パターン。',
+      example: '「あの小さなミスで全員に迷惑をかけた（拡大）。でも今回うまくいったのは運がよかっただけ（縮小）」'
+    },
+    '感情的決めつけ': {
+      desc: '感情や気分を、客観的な事実の証拠として扱う思考パターン。「こう感じているから、これは事実に違いない」という誤った論理につながります。',
+      example: '「不安を感じているということは、この状況は本当に危険なのだ」'
+    },
+    '〜すべき思考': {
+      desc: '自分や他者に対して硬直した「〜すべき」「〜ねばならない」というルールを押しつける思考パターン。そのルールを破ると強い罪悪感や怒りを感じます。',
+      example: '「完璧に仕事をこなすべきだ。失敗するなんて許されない」'
+    },
+    'レッテル貼り': {
+      desc: '特定の行動や出来事に基づいて、自分や他者にひとつの否定的なラベルをつけてしまう思考パターン。複雑な人間を一言で定義してしまいます。',
+      example: '「また忘れてしまった。自分はどうしようもない人間だ」'
+    },
+    '自分への関連付け': {
+      desc: '自分が原因ではない出来事でも、自分のせいだと結びつける思考パターン。他者の気分や状況を過度に自分の責任と感じてしまいます。',
+      example: '「友達が元気がないのは、私が何か悪いことをしたからに違いない」'
+    },
+  };
+
+  function showDistortionModal(name) {
+    const data = distortionData[name];
+    if (!data) return;
+    document.getElementById('modal-title').textContent = name;
+    document.getElementById('modal-desc').textContent = data.desc;
+    document.getElementById('modal-example').textContent = data.example;
+    document.getElementById('distortion-modal').classList.add('open');
+  }
+
+  function closeDistortionModal(e) {
+    if (e.target === document.getElementById('distortion-modal')) {
+      document.getElementById('distortion-modal').classList.remove('open');
+    }
+  }
+
+  // --- Get emotion rows data ---
+  function getEmotionRows(containerId) {
+    const rows = document.querySelectorAll(`#${containerId} .emotion-row-item`);
+    const result = [];
+    rows.forEach(row => {
+      const name = row.querySelector('.emotion-name-select').value;
+      const score = row.querySelector('input[type="range"]').value;
+      if (name) result.push({ name, score: parseInt(score) });
+    });
+    return result;
+  }
+
+  // --- Mood selection ---
+  function selectMood(el, score) {
+    document.querySelectorAll('.mood-face').forEach(f => f.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedMoodScore = score;
+  }
+
+  // --- Category selection ---
+  function selectCategory(el, name) {
+    document.querySelectorAll('.activity-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedCategory = name;
+  }
+
+  // --- Schedule rows ---
+  function addRow() {
+    const container = document.getElementById('activity-rows');
+    const row = document.createElement('div');
+    row.className = 'schedule-row';
+    row.innerHTML = `
+      <input type="text" placeholder="活動内容（例：近所を15分散歩）">
+      <input type="time" value="10:00">
+      <select>
+        <option>月曜</option><option>火曜</option><option>水曜</option>
+        <option>木曜</option><option>金曜</option><option>土曜</option><option>日曜</option>
+        <option>毎日</option>
+      </select>
+      <button class="remove-btn" onclick="removeRow(this)">削除</button>
+    `;
+    container.appendChild(row);
+  }
+
+  function removeRow(btn) {
+    const rows = document.querySelectorAll('.schedule-row');
+    if (rows.length > 1) btn.closest('.schedule-row').remove();
+  }
+
+  // --- Save Cognitive Restructuring ---
+  function saveCR() {
+    const situation = document.getElementById('cr-situation').value.trim();
+    const thought = document.getElementById('cr-thought').value.trim();
+    const alternative = document.getElementById('cr-alternative').value.trim();
+
+    if (!situation || !thought) {
+      showInlineError('状況と自動思考を入力してから保存してください。');
+      return;
+    }
+
+    const emotionsBefore = getEmotionRows('emotion-rows');
+    const emotionsAfter = getEmotionRows('emotion-rows-after');
+
+    const record = {
+      id: Date.now(),
+      type: 'cr',
+      date: new Date().toLocaleDateString('ja-JP'),
+      time: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }),
+      situation,
+      emotionsBefore,
+      emotionsAfter,
+      thought,
+      distortions: selectedDistortions,
+      evidenceFor: document.getElementById('cr-evidence-for').value.trim(),
+      evidenceAgainst: document.getElementById('cr-evidence-against').value.trim(),
+      alternative,
+    };
+
+    records.unshift(record);
+    localStorage.setItem('cbt-records', JSON.stringify(records));
+
+    let summary = '';
+    if (emotionsBefore.length > 0) {
+      const pairs = emotionsBefore.map(eb => {
+        const ea = emotionsAfter.find(e => e.name === eb.name);
+        return ea ? `${eb.name}：${eb.score} → ${ea.score}` : `${eb.name}：${eb.score}`;
+      });
+      summary = pairs.join('　');
+    } else {
+      summary = '感情の変化を記録しました。';
+    }
+    document.getElementById('cr-result-text').textContent = summary + '　記録が積み重なるほど、思考のパターンが見えてきます。';
+    document.getElementById('cr-result').classList.add('visible');
+  }
+
+  function clearCR() {
+    document.getElementById('cr-situation').value = '';
+    document.getElementById('cr-thought').value = '';
+    document.getElementById('cr-evidence-for').value = '';
+    document.getElementById('cr-evidence-against').value = '';
+    document.getElementById('cr-alternative').value = '';
+    document.querySelectorAll('.distortion-chip-wrapper').forEach(c => c.classList.remove('selected'));
+    selectedDistortions = [];
+    // reset emotion rows
+    document.querySelectorAll('#emotion-rows .emotion-name-select').forEach(s => s.value = '');
+    document.querySelectorAll('#emotion-rows input[type="range"]').forEach(r => { r.value = 5; r.nextElementSibling.nextElementSibling.textContent = '5'; });
+    document.querySelectorAll('#emotion-rows-after .emotion-name-select').forEach(s => s.value = '');
+    document.querySelectorAll('#emotion-rows-after input[type="range"]').forEach(r => { r.value = 3; r.nextElementSibling.nextElementSibling.textContent = '3'; });
+    document.getElementById('cr-result').classList.remove('visible');
+  }
+
+  // --- Save Behavioral Activation ---
+  function saveBA() {
+    const rows = document.querySelectorAll('.schedule-row');
+    const activities = [];
+    rows.forEach(row => {
+      const inputs = row.querySelectorAll('input, select');
+      const name = inputs[0].value.trim();
+      const time = inputs[1].value;
+      const day = inputs[2].value;
+      if (name) activities.push({ name, time, day });
+    });
+
+    if (activities.length === 0) {
+      showInlineError('活動内容を1つ以上入力してから保存してください。');
+      return;
+    }
+
+    const record = {
+      id: Date.now(),
+      type: 'ba-plan',
+      date: new Date().toLocaleDateString('ja-JP'),
+      time: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }),
+      mood: selectedMoodScore,
+      category: selectedCategory || '未分類',
+      activities,
+      expectation: document.getElementById('ba-expectation').value.trim(),
+    };
+
+    records.unshift(record);
+    localStorage.setItem('cbt-records', JSON.stringify(records));
+
+    const display = document.getElementById('ba-schedule-display');
+    display.innerHTML = activities.map(a => `
+      <div class="schedule-item">
+        <span class="time">${a.time}</span>
+        <span>${a.name}</span>
+        <span class="category">${a.day}</span>
+      </div>
+    `).join('');
+    document.getElementById('ba-result').classList.add('visible');
+  }
+
+  function clearBA() {
+    const rows = document.querySelectorAll('.schedule-row');
+    rows.forEach((row, i) => {
+      if (i > 0) row.remove();
+      else {
+        row.querySelectorAll('input[type="text"]').forEach(inp => inp.value = '');
+        row.querySelector('input[type="time"]').value = '09:00';
+      }
+    });
+    document.getElementById('ba-expectation').value = '';
+    document.getElementById('ba-result').classList.remove('visible');
+    document.querySelectorAll('.mood-face').forEach(f => f.classList.remove('selected'));
+    document.querySelectorAll('.activity-card').forEach(c => c.classList.remove('selected'));
+    selectedMoodScore = null;
+    selectedCategory = '';
+  }
+
+  function saveReflection() {
+    const done = document.getElementById('ba-done').value.trim();
+    if (!done) { showInlineError('実際に行ったことを入力してから保存してください。'); return; }
+
+    const record = {
+      id: Date.now(),
+      type: 'ba-reflection',
+      date: new Date().toLocaleDateString('ja-JP'),
+      time: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }),
+      done,
+      mastery: document.getElementById('ba-mastery').value,
+      pleasure: document.getElementById('ba-pleasure').value,
+      reflection: document.getElementById('ba-reflection').value.trim(),
+    };
+
+    records.unshift(record);
+    localStorage.setItem('cbt-records', JSON.stringify(records));
+
+    document.getElementById('ba-reflection-text').textContent =
+      `達成感: ${record.mastery}/10、喜び: ${record.pleasure}/10。着実に一歩を踏み出せています！`;
+    document.getElementById('ba-reflection-result').classList.add('visible');
+  }
+
+  // --- History ---
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    const filtered = currentFilter === 'all' ? records
+      : records.filter(r => currentFilter === 'cr' ? r.type === 'cr' : r.type.startsWith('ba'));
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="empty-state"><span class="icon">📝</span>まだ記録がありません。<br>認知再構成か行動活性化のタブから始めてみましょう。</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(r => {
+      if (r.type === 'cr') {
+        const emotionBeforeStr = r.emotionsBefore && r.emotionsBefore.length
+          ? r.emotionsBefore.map(e => `${e.name} ${e.score}/10`).join('、')
+          : r.emotions || '—';
+        const emotionAfterStr = r.emotionsAfter && r.emotionsAfter.length
+          ? r.emotionsAfter.map(e => `${e.name} ${e.score}/10`).join('、')
+          : '';
+        return `
+          <div class="history-item">
+            <div class="history-meta">
+              <span class="history-date">📅 ${r.date} ${r.time}</span>
+              <span class="history-tag tag-cr">🧠 認知再構成</span>
+            </div>
+            <p><strong>状況：</strong>${r.situation}</p>
+            <p><strong>感情（前）：</strong>${emotionBeforeStr}</p>
+            ${emotionAfterStr ? `<p><strong>感情（後）：</strong>${emotionAfterStr}</p>` : ''}
+            <p><strong>自動思考：</strong>${r.thought}</p>
+            ${r.distortions && r.distortions.length ? `<div class="badge-row">${r.distortions.map(d => `<span class="badge">${d}</span>`).join('')}</div>` : ''}
+            ${r.alternative ? `<p><strong>バランス思考：</strong>${r.alternative}</p>` : ''}
+          </div>`;
+      } else if (r.type === 'ba-plan') {
+        return `
+          <div class="history-item ba">
+            <div class="history-meta">
+              <span class="history-date">📅 ${r.date} ${r.time}</span>
+              <span class="history-tag tag-ba">🌱 活動計画</span>
+            </div>
+            <p><strong>カテゴリ：</strong>${r.category}</p>
+            ${r.activities.map(a => `<p>• ${a.time} ${a.name}（${a.day}）</p>`).join('')}
+            ${r.expectation ? `<p><strong>期待：</strong>${r.expectation}</p>` : ''}
+          </div>`;
+      } else {
+        return `
+          <div class="history-item ba">
+            <div class="history-meta">
+              <span class="history-date">📅 ${r.date} ${r.time}</span>
+              <span class="history-tag tag-ba">✅ 振り返り</span>
+            </div>
+            <p><strong>実施内容：</strong>${r.done}</p>
+            <p><strong>達成感：</strong>${r.mastery}/10　<strong>喜び：</strong>${r.pleasure}/10</p>
+            ${r.reflection ? `<p><strong>気づき：</strong>${r.reflection}</p>` : ''}
+          </div>`;
+      }
+    }).join('');
+  }
+
+  function filterHistory(type) {
+    currentFilter = type;
+    document.querySelectorAll('#section-history .btn-secondary').forEach(b => {
+      b.style.borderColor = '';
+      b.style.color = '';
+    });
+    document.getElementById('filter-' + type).style.borderColor = 'var(--sage)';
+    document.getElementById('filter-' + type).style.color = 'var(--sage-dark)';
+    renderHistory();
+  }
+
+  function clearHistory() {
+    if (confirm('すべての記録を削除しますか？この操作は元に戻せません。')) {
+      records = [];
+      localStorage.setItem('cbt-records', '[]');
+      renderHistory();
+    }
+  }
+
+function showInlineError(msg) {
+  const old = document.getElementById('_inline_err');
+  if (old) old.remove();
+  const el = document.createElement('p');
+  el.id = '_inline_err';
+  el.style.cssText = 'color:#c04040;font-size:0.83rem;margin:0.8rem 0;padding:0.6rem 1rem;background:rgba(192,64,64,0.08);border-radius:10px;border:1px solid rgba(192,64,64,0.2);';
+  el.textContent = '⚠ ' + msg;
+  const anchor = document.querySelector('.save-row') || document.querySelector('[onclick*="saveCR"]') || document.querySelector('.btn-row');
+  if (anchor) anchor.parentNode.insertBefore(el, anchor.nextSibling);
+  else document.querySelector('.container')?.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+</script>
+</body>
+</html>

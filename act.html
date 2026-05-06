@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>こころのノート — 価値観の明確化（ACT）</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #c4963a; --accent-light: #f0dea8; --accent-dark: #8a6520;
+  --cream: #f5f0e8; --parchment: #ede6d6; --ink: #2c3a2e; --ink-soft: #4a5e4d;
+  --sage: #7a9e7e; --sage-dark: #4d7352; --white: #fdfaf5; --shadow: rgba(44,58,46,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans JP', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh;
+  background-image: radial-gradient(ellipse at 20% 20%, rgba(196,150,58,0.1) 0%, transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(122,158,126,0.08) 0%, transparent 60%); }
+header { background: var(--white); border-bottom: 1px solid rgba(196,150,58,0.25); padding: 1.2rem 2rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 2px 12px var(--shadow); position: sticky; top: 0; z-index: 100; }
+.logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+header h1 { font-family: 'Noto Serif JP', serif; font-size: 1.3rem; font-weight: 600; color: var(--ink); }
+header p { font-size: 0.75rem; color: var(--ink-soft); margin-top: 0.1rem; }
+.back-link { margin-left: auto; font-size: 0.8rem; color: var(--accent-dark); text-decoration: none; display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border: 1px solid rgba(196,150,58,0.3); border-radius: 20px; transition: all 0.2s; }
+.back-link:hover { background: var(--accent-light); }
+.container { max-width: 800px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+.section-header h2 { font-family: 'Noto Serif JP', serif; font-size: 1.6rem; font-weight: 600; color: var(--ink); margin-bottom: 0.4rem; }
+.section-header p { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.7; margin-bottom: 2rem; }
+.card { background: var(--white); border-radius: 16px; padding: 1.8rem; margin-bottom: 1.5rem; box-shadow: 0 2px 16px var(--shadow); border: 1px solid rgba(196,150,58,0.12); }
+.card-title { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.step-badge { background: var(--accent); color: white; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; flex-shrink: 0; }
+.tip-box { background: linear-gradient(135deg, rgba(196,150,58,0.08), rgba(122,158,126,0.05)); border: 1px solid rgba(196,150,58,0.25); border-radius: 12px; padding: 1.1rem 1.3rem; margin-bottom: 1.5rem; display: flex; gap: 0.8rem; }
+.tip-box p { font-size: 0.83rem; color: var(--ink-soft); line-height: 1.7; }
+label { display: block; font-size: 0.88rem; font-weight: 500; color: var(--ink); margin-bottom: 0.5rem; }
+textarea { width: 100%; padding: 0.85rem 1rem; border: 1.5px solid rgba(196,150,58,0.3); border-radius: 10px; font-family: 'Noto Sans JP', sans-serif; font-size: 0.9rem; color: var(--ink); background: var(--cream); resize: vertical; transition: all 0.2s; outline: none; min-height: 90px; }
+textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(196,150,58,0.15); background: var(--white); }
+.field-group { margin-bottom: 1.2rem; }
+
+/* Value domains */
+.domain-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.6rem; margin-bottom: 1.2rem; }
+.domain-chip { padding: 0.7rem 0.6rem; border: 1.5px solid var(--parchment); border-radius: 12px; background: var(--parchment); cursor: pointer; text-align: center; transition: all 0.2s; font-family: 'Noto Sans JP', sans-serif; }
+.domain-chip:hover, .domain-chip.selected { border-color: var(--accent); background: var(--accent-light); }
+.domain-chip .d-icon { font-size: 1.3rem; display: block; margin-bottom: 0.3rem; }
+.domain-chip .d-name { font-size: 0.78rem; font-weight: 600; color: var(--ink); }
+
+/* Value card builder */
+.value-cards { display: flex; flex-direction: column; gap: 1rem; }
+.value-entry { background: var(--parchment); border-radius: 12px; padding: 1.2rem; border-left: 4px solid var(--accent); }
+.value-entry h4 { font-size: 0.88rem; font-weight: 600; color: var(--accent-dark); margin-bottom: 0.8rem; }
+.value-entry textarea { min-height: 70px; }
+
+/* Importance scale */
+.importance-row { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.5rem; }
+.importance-row input[type="range"] { flex: 1; -webkit-appearance: none; height: 6px; background: linear-gradient(to right, var(--accent-light), var(--accent)); border-radius: 3px; outline: none; }
+.importance-row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: 0 2px 6px rgba(196,150,58,0.4); }
+.importance-val { font-size: 1rem; font-weight: 700; color: var(--accent-dark); min-width: 2.5rem; text-align: center; }
+
+/* Consistency score */
+.consistency-stars { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+.star-btn { font-size: 1.4rem; cursor: pointer; transition: transform 0.15s; background: none; border: none; padding: 0; line-height: 1; }
+.star-btn:hover { transform: scale(1.2); }
+
+/* Action planning */
+.action-row { display: flex; gap: 0.6rem; align-items: flex-start; margin-bottom: 0.6rem; }
+.action-row input[type="text"] { flex: 1; padding: 0.7rem 0.9rem; border: 1.5px solid rgba(196,150,58,0.3); border-radius: 10px; font-family: 'Noto Sans JP', sans-serif; font-size: 0.88rem; color: var(--ink); background: var(--cream); outline: none; transition: all 0.2s; }
+.action-row input:focus { border-color: var(--accent); background: var(--white); }
+.action-row select { padding: 0.7rem; border: 1.5px solid rgba(196,150,58,0.3); border-radius: 10px; font-family: 'Noto Sans JP', sans-serif; font-size: 0.82rem; color: var(--ink); background: var(--cream); outline: none; min-width: 90px; }
+.remove-btn { background: none; border: 1px solid rgba(196,150,58,0.3); color: var(--accent-dark); border-radius: 8px; padding: 0.5rem 0.7rem; cursor: pointer; font-size: 0.78rem; align-self: center; }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: white; border: none; border-radius: 10px; padding: 0.9rem 2rem; font-family: 'Noto Sans JP', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(196,150,58,0.3); transition: all 0.2s; }
+.btn-primary:hover { transform: translateY(-1px); }
+.btn-secondary { background: var(--parchment); color: var(--ink-soft); border: 1.5px solid rgba(196,150,58,0.3); border-radius: 10px; padding: 0.8rem 1.5rem; font-family: 'Noto Sans JP', sans-serif; font-size: 0.88rem; cursor: pointer; transition: all 0.2s; }
+.btn-row { display: flex; gap: 0.8rem; margin-top: 1rem; flex-wrap: wrap; }
+.result-box { display: none; background: linear-gradient(135deg, rgba(196,150,58,0.08), rgba(122,158,126,0.06)); border: 1px solid rgba(196,150,58,0.25); border-radius: 12px; padding: 1.4rem; margin-top: 1.2rem; }
+.result-box.visible { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.result-box h4 { font-family: 'Noto Serif JP', serif; font-size: 0.95rem; color: var(--accent-dark); margin-bottom: 0.7rem; }
+
+/* Values compass visualization */
+.compass { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; margin-top: 1rem; }
+.compass-item { background: var(--parchment); border-radius: 10px; padding: 0.9rem; }
+.compass-item .ci-label { font-size: 0.75rem; color: var(--ink-soft); margin-bottom: 0.4rem; }
+.compass-item .ci-value { font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+.compass-item .ci-bar { height: 6px; background: var(--cream); border-radius: 3px; margin-top: 0.5rem; overflow: hidden; }
+.compass-item .ci-fill { height: 100%; background: linear-gradient(90deg, var(--accent-light), var(--accent)); border-radius: 3px; transition: width 0.5s ease; }
+
+/* History */
+.history-item { background: var(--white); border-radius: 12px; padding: 1.2rem 1.5rem; margin-bottom: 0.8rem; border: 1px solid rgba(196,150,58,0.15); border-left: 4px solid var(--accent); }
+.history-meta { display: flex; justify-content: space-between; margin-bottom: 0.6rem; }
+.history-date { font-size: 0.75rem; color: var(--ink-soft); }
+.history-item p { font-size: 0.85rem; color: var(--ink); line-height: 1.7; }
+.empty-state { text-align: center; padding: 2rem; color: var(--ink-soft); font-size: 0.88rem; }
+
+@media (max-width: 600px) {
+  .domain-grid { grid-template-columns: repeat(2, 1fr); }
+  .plan-grid { grid-template-columns: 1fr; }
+  .action-row { flex-wrap: wrap; }
+  .action-row select { width: 100%; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-icon">🌱</div>
+  <div><h1>価値観の明確化</h1><p>こころのノート — ACT</p></div>
+  <a href="index.html" class="back-link">← ホームへ</a>
+</header>
+<div class="container">
+  <div class="section-header">
+    <h2>価値観の明確化ワーク</h2>
+    <p>アクセプタンス＆コミットメント・セラピー（ACT）の中核ワーク。「自分が本当に大切にしたいこと」を明確にし、その方向に向けた行動を決めます。</p>
+  </div>
+  <div class="tip-box"><span>💡</span><p>価値観は「目標」ではなく「方向」です。「達成する」ものではなく、「向かって歩き続ける」もの。正解はなく、あなた自身が決めます。</p></div>
+
+  <!-- Step 1: Domain -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">1</span> 人生の領域を選ぶ</div>
+    <p style="font-size:0.83rem;color:var(--ink-soft);margin-bottom:1rem;">どの領域の価値観を探りますか？（複数選択可）</p>
+    <div class="domain-grid" id="domain-grid">
+      <div class="domain-chip" onclick="toggleDomain(this,'family')"><span class="d-icon">👨‍👩‍👧</span><span class="d-name">家族・親密さ</span></div>
+      <div class="domain-chip" onclick="toggleDomain(this,'work')"><span class="d-icon">💼</span><span class="d-name">仕事・キャリア</span></div>
+      <div class="domain-chip" onclick="toggleDomain(this,'friend')"><span class="d-icon">👫</span><span class="d-name">友人・社会</span></div>
+      <div class="domain-chip" onclick="toggleDomain(this,'health')"><span class="d-icon">💪</span><span class="d-name">健康・身体</span></div>
+      <div class="domain-chip" onclick="toggleDomain(this,'learn')"><span class="d-icon">📚</span><span class="d-name">学習・成長</span></div>
+      <div class="domain-chip" onclick="toggleDomain(this,'create')"><span class="d-icon">🎨</span><span class="d-name">創造・表現</span></div>
+      <div class="domain-chip" onclick="toggleDomain(this,'spirit')"><span class="d-icon">🌿</span><span class="d-name">精神・内面</span></div>
+      <div class="domain-chip" onclick="toggleDomain(this,'community')"><span class="d-icon">🌍</span><span class="d-name">社会・貢献</span></div>
+    </div>
+  </div>
+
+  <!-- Step 2: Value clarification -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">2</span> 価値観を書き出す</div>
+    <div class="field-group">
+      <label>人生の終わりに「これができた・こうあれた」と思いたいことは何ですか？</label>
+      <textarea id="life-end" placeholder="例）家族に愛情を伝え続けた、自分の仕事で誰かの役に立てた、常に誠実でいられた…"></textarea>
+    </div>
+    <div class="field-group">
+      <label>「理想の自分」はどんな人ですか？どんな言葉で行動していますか？</label>
+      <textarea id="ideal-self" placeholder="例）困っている人に手を差し伸べられる人、学び続ける人、家族を大切にする人…"></textarea>
+    </div>
+    <div class="field-group">
+      <label>選んだ領域における、あなたの最も大切な価値観を一文で書いてください</label>
+      <textarea id="core-value" placeholder="例）「仕事において、誠実さと創造性を大切にする」" style="min-height:70px"></textarea>
+    </div>
+  </div>
+
+  <!-- Step 3: Importance & consistency -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">3</span> 重要度と一致度を確認する</div>
+    <div class="field-group">
+      <label>この価値観は、あなたにとってどのくらい重要ですか？（0〜10）</label>
+      <div class="importance-row">
+        <span style="font-size:0.8rem;color:var(--ink-soft)">0</span>
+        <input type="range" id="importance" min="0" max="10" value="7" oninput="document.getElementById('imp-val').textContent=this.value">
+        <span style="font-size:0.8rem;color:var(--ink-soft)">10</span>
+        <div class="importance-val"><span id="imp-val">7</span></div>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>今の生活は、この価値観とどのくらい一致していますか？（星をタップ）</label>
+      <div class="consistency-stars" id="stars">
+        <button class="star-btn" onclick="setStars(1)">☆</button>
+        <button class="star-btn" onclick="setStars(2)">☆</button>
+        <button class="star-btn" onclick="setStars(3)">☆</button>
+        <button class="star-btn" onclick="setStars(4)">☆</button>
+        <button class="star-btn" onclick="setStars(5)">☆</button>
+      </div>
+      <p id="stars-label" style="font-size:0.8rem;color:var(--ink-soft);margin-top:0.4rem">未選択</p>
+    </div>
+    <div class="field-group">
+      <label>価値観と現実にギャップがある場合、何が妨げになっていますか？</label>
+      <textarea id="barrier" placeholder="例）忙しくて時間がない、怖くて踏み出せない、何から始めればいいか分からない…" style="min-height:70px"></textarea>
+    </div>
+  </div>
+
+  <!-- Step 4: Action -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">4</span> 価値に向けた小さな行動を決める</div>
+    <p style="font-size:0.83rem;color:var(--ink-soft);margin-bottom:1rem;">価値観の方向に向かって、今週できる小さな行動を3つ決めましょう。</p>
+    <div id="action-rows">
+      <div class="action-row">
+        <input type="text" placeholder="例）今日、家族に「ありがとう」と伝える">
+        <select><option>今日</option><option>今週中</option><option>来週</option><option>今月中</option></select>
+        <button class="remove-btn" onclick="removeActionRow(this)">×</button>
+      </div>
+      <div class="action-row">
+        <input type="text" placeholder="例）週1回、読書の時間を30分確保する">
+        <select><option>今日</option><option>今週中</option><option>来週</option><option>今月中</option></select>
+        <button class="remove-btn" onclick="removeActionRow(this)">×</button>
+      </div>
+      <div class="action-row">
+        <input type="text" placeholder="例）仕事でひとつ、自分の意見を伝えてみる">
+        <select><option>今日</option><option>今週中</option><option>来週</option><option>今月中</option></select>
+        <button class="remove-btn" onclick="removeActionRow(this)">×</button>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="addActionRow()">＋ 行動を追加</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="saveACT()">💾 記録を保存する</button>
+      <button class="btn-secondary" onclick="clearACT()">クリア</button>
+    </div>
+    <div class="result-box" id="result-box">
+      <h4>✅ 価値観ワークを保存しました</h4>
+      <p id="result-text"></p>
+      <div class="compass" id="result-compass"></div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card">
+    <div class="card-title">📖 記録一覧</div>
+    <div id="history-list"><div class="empty-state">まだ記録がありません。</div></div>
+  </div>
+</div>
+
+<script>
+
+// Safe localStorage wrapper
+function safeSetItem(key, value) {
+  try { localStorage.setItem(key, value); } catch(e) { console.warn('Storage full:', e); }
+}
+function safeGetItem(key, fallback) {
+  try { return localStorage.getItem(key) || fallback; } catch(e) { return fallback; }
+}
+let selectedDomains = [];
+let starsSelected = 0;
+let records = JSON.parse(safeGetItem('act-records', '[]'));
+const domainNames = {family:'家族・親密さ',work:'仕事・キャリア',friend:'友人・社会',health:'健康・身体',learn:'学習・成長',create:'創造・表現',spirit:'精神・内面',community:'社会・貢献'};
+const starsLabels = ['','あまり一致していない','少し一致している','ある程度一致している','かなり一致している','とても一致している'];
+
+function toggleDomain(chip, key) {
+  chip.classList.toggle('selected');
+  const idx = selectedDomains.indexOf(key);
+  if (idx >= 0) selectedDomains.splice(idx, 1); else selectedDomains.push(key);
+}
+
+function setStars(n) {
+  starsSelected = n;
+  document.querySelectorAll('.star-btn').forEach((b, i) => b.textContent = i < n ? '⭐' : '☆');
+  document.getElementById('stars-label').textContent = starsLabels[n];
+}
+
+function addActionRow() {
+  const row = document.createElement('div');
+  row.className = 'action-row';
+  row.innerHTML = `<input type="text" placeholder="価値に沿った行動を書いてください"><select><option>今日</option><option>今週中</option><option>来週</option><option>今月中</option></select><button class="remove-btn" onclick="removeActionRow(this)">×</button>`;
+  document.getElementById('action-rows').appendChild(row);
+}
+
+function removeActionRow(btn) {
+  const rows = document.querySelectorAll('.action-row');
+  if (rows.length > 1) btn.closest('.action-row').remove();
+}
+
+function saveACT() {
+  const coreValue = document.getElementById('core-value').value.trim();
+  if (!coreValue) { showInlineError('価値観（コアバリュー）を入力してください。'); return; }
+  const actions = [];
+  document.querySelectorAll('.action-row').forEach(row => {
+    const text = row.querySelector('input').value.trim();
+    const timing = row.querySelector('select').value;
+    if (text) actions.push({text, timing});
+  });
+  const record = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('ja-JP'),
+    time: new Date().toLocaleTimeString('ja-JP', {hour:'2-digit',minute:'2-digit'}),
+    domains: selectedDomains.map(d => domainNames[d]),
+    lifeEnd: document.getElementById('life-end').value.trim(),
+    idealSelf: document.getElementById('ideal-self').value.trim(),
+    coreValue,
+    importance: document.getElementById('importance').value,
+    consistency: starsSelected,
+    barrier: document.getElementById('barrier').value.trim(),
+    actions,
+  };
+  records.unshift(record);
+  safeSetItem('act-records', JSON.stringify(records));
+  document.getElementById('result-text').textContent = `「${coreValue}」という価値観を記録しました。重要度:${record.importance}/10、一致度:${record.consistency}/5。`;
+  document.getElementById('result-compass').innerHTML = record.actions.map(a => `<div class="compass-item"><div class="ci-label">行動</div><div class="ci-value">${a.text}</div><div style="font-size:0.72rem;color:var(--accent-dark);margin-top:0.3rem">📅 ${a.timing}</div></div>`).join('');
+  document.getElementById('result-box').classList.add('visible');
+  setTimeout(() => document.getElementById('result-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  renderHistory();
+}
+
+function clearACT() {
+  ['life-end','ideal-self','core-value','barrier'].forEach(id => document.getElementById(id).value = '');
+  document.querySelectorAll('.domain-chip').forEach(c => c.classList.remove('selected'));
+  selectedDomains = [];
+  starsSelected = 0;
+  document.querySelectorAll('.star-btn').forEach(b => b.textContent = '☆');
+  document.getElementById('stars-label').textContent = '未選択';
+  document.getElementById('importance').value = 7;
+  document.getElementById('imp-val').textContent = 7;
+  document.getElementById('result-box').classList.remove('visible');
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (records.length === 0) { list.innerHTML = '<div class="empty-state">まだ記録がありません。</div>'; return; }
+  list.innerHTML = records.slice(0, 8).map(r => `
+    <div class="history-item">
+      <div class="history-meta">
+        <span class="history-date">📅 ${r.date} ${r.time}</span>
+        <span style="font-size:0.72rem;background:var(--accent-light);color:var(--accent-dark);padding:0.2rem 0.7rem;border-radius:10px;font-weight:600">ACT</span>
+      </div>
+      <p><strong>価値観：</strong>${r.coreValue}</p>
+      ${r.domains.length ? `<p><strong>領域：</strong>${r.domains.join('・')}</p>` : ''}
+      <p><strong>重要度：</strong>${r.importance}/10　<strong>一致度：</strong>★${r.consistency}/5</p>
+      ${r.actions.length ? `<p><strong>行動：</strong>${r.actions.map(a=>a.text).join('、')}</p>` : ''}
+    </div>`).join('');
+}
+renderHistory();
+
+function showInlineError(msg) {
+  // Remove any existing error
+  const old = document.getElementById('_inline_err');
+  if (old) old.remove();
+  const el = document.createElement('p');
+  el.id = '_inline_err';
+  el.style.cssText = 'color:#c04040;font-size:0.83rem;margin-top:0.8rem;padding:0.6rem 1rem;background:rgba(192,64,64,0.08);border-radius:10px;border:1px solid rgba(192,64,64,0.2);';
+  el.textContent = '⚠ ' + msg;
+  // Insert after the first .btn-row or .btn-primary
+  const anchor = document.querySelector('.btn-row') || document.querySelector('.btn-primary');
+  if (anchor) anchor.parentNode.insertBefore(el, anchor.nextSibling);
+  else document.querySelector('.container').appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+</script>
+</body>
+</html>
